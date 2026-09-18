@@ -362,10 +362,10 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
   root.innerHTML = `
     ${officeBackdropMarkup()}
     <div class="vo-title-card">
-      <div class="vo-title-badge">Serious Game · FPS / WebXR</div>
+      <div class="vo-title-badge">Serious Game · First Person Shooter · WebXR</div>
       <h1 class="vo-title-heading">
         VirtuOffice
-        <span>- Hari Pertamamu</span>
+        <span>- Hari Pertamamu -</span>
       </h1>
       <p class="vo-title-copy">
         Masuki hari kerja virtual pertamamu. Jelajahi ruang kantor, selesaikan 12 task secara berurutan, dan lihat ringkasan kecenderungan aktivitas pada akhir permainan.
