@@ -1008,7 +1008,7 @@ xrHelpPanel.renderOrder = 100;
 camera.add(xrHelpPanel);
 
 const xrHelpBackground = new THREE.Mesh(
-  new THREE.PlaneGeometry(4.25, 3.05),
+  new THREE.PlaneGeometry(4.25, 3.5),
   new THREE.MeshBasicMaterial({ color: 0x07101d, transparent: true, opacity: .97, depthTest: false })
 );
 xrHelpBackground.position.set(0, 0, -2.55);
@@ -1029,18 +1029,18 @@ xrHelpTitle.position.set(0, 1.22, -2.5);
 xrHelpPanel.add(xrHelpTitle);
 
 const xrHelpTextLine1 = labelSprite('Thumbstick: bergerak - A: interaksi', '#ff3b30', 'rgba(5,10,22,1)', .34);
-xrHelpTextLine1.scale.set(3.8, .34, 1);
-xrHelpTextLine1.position.set(0, -1.02, -2.5);
+xrHelpTextLine1.scale.set(3.45, .3, 1);
+xrHelpTextLine1.position.set(0, -.98, -2.5);
 xrHelpPanel.add(xrHelpTextLine1);
 
 const xrHelpTextLine2 = labelSprite('Trigger / Grip: interaksi', '#ff3b30', 'rgba(5,10,22,1)', .34);
-xrHelpTextLine2.scale.set(3.8, .34, 1);
-xrHelpTextLine2.position.set(0, -1.32, -2.5);
+xrHelpTextLine2.scale.set(3.45, .3, 1);
+xrHelpTextLine2.position.set(0, -1.22, -2.5);
 xrHelpPanel.add(xrHelpTextLine2);
 
-const xrHelpDismiss = labelSprite('[A] / Trigger untuk mulai', '#7ee0dc', 'rgba(5,10,22,.98)', .3);
-xrHelpDismiss.scale.set(2.65, .36, 1);
-xrHelpDismiss.position.set(0, -1.38, -2.5);
+const xrHelpDismiss = labelSprite('[A] / Trigger untuk mulai', '#7ee0dc', 'rgba(5,10,22,.98)', .28);
+xrHelpDismiss.scale.set(2.45, .3, 1);
+xrHelpDismiss.position.set(0, -1.58, -2.5);
 xrHelpPanel.add(xrHelpDismiss);
 
 let xrHelpVisible = false;
