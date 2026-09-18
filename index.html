@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a1020" />
+  <title>VirtuOffice - Hari Pertamamu</title>
+  <link rel="stylesheet" href="./src/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="hud">
+    <div id="brand">VIRTUOFFICE <span id="playerLabel">12 MODULAR LEVELS · FPS / WEBXR</span></div>
+    <div id="questCard">
+      <div id="levelBadge">LEVEL 01 / 12</div>
+      <div id="questCategory">REALISTIC</div>
+      <div id="questTitle">01 · Selamat Datang</div>
+      <div id="questText">Temui atasan dan mulai hari kerja.</div>
+      <div id="progress">Level 1 / 12</div>
+    </div>
+    <div id="hint">WASD bergerak · Mouse melihat · E interaksi · ESC melepas mouse</div>
+    <div id="message"></div>
+    <div id="crosshair"><span></span></div>
+    <button id="startBtn">MULAI MODE DESKTOP</button>
+    <button id="logBtn">DOWNLOAD BEHAVIOR LOG</button>
+    <button id="resetBtn">RESET PROTOTYPE</button>
+    <button id="audioBtn" aria-pressed="false">🔊 AUDIO ON</button>
+
+    <div id="levelTransition" hidden>
+      <div class="transition-card">
+        <div id="transitionKicker">LEVEL SELESAI</div>
+        <div id="transitionTitle"></div>
+        <div id="transitionScore"></div>
+        <div id="transitionNext"></div>
+      </div>
+    </div>
+
+    <div id="resultPanel" hidden>
+      <div class="result-kicker">LAPORAN HASIL KARIER</div>
+      <h2>VirtuOffice · Hari Pertamamu</h2>
+      <div class="result-player">Nama pemain: <strong id="resultPlayerName">Pemain</strong></div>
+      <canvas id="radar" width="420" height="320"></canvas>
+      <div id="resultText"></div>
+      <button id="closeResult">Tutup</button>
+    </div>
+
+    <div id="postGameMenu" hidden>
+      <div class="postgame-card">
+        <div class="postgame-kicker">SESI SELESAI</div>
+        <h2>Terima kasih telah memainkan VirtuOffice</h2>
+        <p>Pilih <b>Main Lagi</b> untuk kembali ke layar utama dan memulai sesi baru, atau <b>Keluar</b> untuk meninggalkan permainan.</p>
+        <div class="postgame-actions">
+          <button id="playAgainBtn" class="primary">Main Lagi</button>
+          <button id="exitGameBtn" class="secondary">Keluar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
