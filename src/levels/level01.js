@@ -2,7 +2,7 @@ export const meta = {
   id: 1,
   category: 'Realistic',
   title: '01 · Selamat Datang',
-  text: 'Temui Atasan, lalu nyalakan PC untuk memulai hari kerja.',
+  text: 'Temui Pak Saka, lalu nyalakan PC untuk memulai hari kerja.',
   room: 'ORIENTASI KERJA'
 };
 
@@ -14,7 +14,7 @@ export function build(ctx) {
 
   const d = desk(0, -1.1);
   const screen = monitor(d);
-  const boss = npc('Atasan', -2.6, .8, 0x3e63a8, .6);
+  const boss = npc('Pak Saka', -2.6, .8, 0x3e63a8, .6);
 
   // Supervisor intentionally stays near the same spot. Only subtle breathing,
   // head movement, and small arm gestures are animated.
@@ -26,19 +26,19 @@ export function build(ctx) {
 
   state.greeted = false;
 
-  makeInteractable(boss, 'boss', 'Bicara dengan Atasan', () => {
+  makeInteractable(boss, 'boss', 'Bicara dengan Pak Saka', () => {
     if (!state.greeted) {
       state.greeted = true;
       logEvent('task_substep', { step: 'greeting_received', target_id: 'boss' });
-      toast('Atasan: “Selamat datang. Silakan nyalakan PC dan mulai bekerja.”');
+      toast('Pak Saka: “Selamat datang. Silakan nyalakan PC dan mulai bekerja.”');
     } else {
-      toast('Atasan: “Silakan lanjutkan pekerjaanmu.”');
+      toast('Pak Saka: “Silakan lanjutkan pekerjaanmu.”');
     }
   });
 
   makeInteractable(screen, 'main_pc', 'Nyalakan PC', () => {
     if (!state.greeted) {
-      toast('Sebaiknya temui Atasan terlebih dahulu.');
+      toast('Sebaiknya temui Pak Saka terlebih dahulu.');
       logError('pc_before_greeting', 'main_pc');
       return;
     }
