@@ -1028,10 +1028,15 @@ xrHelpTitle.scale.set(3.55, .5, 1);
 xrHelpTitle.position.set(0, 1.22, -2.5);
 xrHelpPanel.add(xrHelpTitle);
 
-const xrHelpText = labelSprite('Thumbstick: bergerak · A: interaksi <br/> Trigger / Grip: interaksi', '#ff3b30', 'rgba(5,10,22,1)', .34);
-xrHelpText.scale.set(3.95, .4, 1);
-xrHelpText.position.set(0, -1.05, -2.5);
-xrHelpPanel.add(xrHelpText);
+const xrHelpTextLine1 = labelSprite('Thumbstick: bergerak - A: interaksi', '#ff3b30', 'rgba(5,10,22,1)', .34);
+xrHelpTextLine1.scale.set(3.8, .34, 1);
+xrHelpTextLine1.position.set(0, -1.02, -2.5);
+xrHelpPanel.add(xrHelpTextLine1);
+
+const xrHelpTextLine2 = labelSprite('Trigger / Grip: interaksi', '#ff3b30', 'rgba(5,10,22,1)', .34);
+xrHelpTextLine2.scale.set(3.8, .34, 1);
+xrHelpTextLine2.position.set(0, -1.32, -2.5);
+xrHelpPanel.add(xrHelpTextLine2);
 
 const xrHelpDismiss = labelSprite('[A] / Trigger untuk mulai', '#7ee0dc', 'rgba(5,10,22,.98)', .3);
 xrHelpDismiss.scale.set(2.65, .36, 1);
