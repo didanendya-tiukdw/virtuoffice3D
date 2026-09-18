@@ -21,7 +21,7 @@ export function build(ctx) {
   const reset = actionConsole('RESET', 0, 0, 0, MAT.red);
   const source = actionConsole('INPUT', 0, 0, 0, MAT.teal);
   const safe = actionConsole('SAFE MODE', 0, 0, 0, MAT.gold);
-  const inputGoal = actionConsole('INPUT GOAL', 0, 0, 3.15, MAT.teal);
+  const inputGoal = actionConsole('DIAGNOSTIK BUTTON', 1.65, 0, -1.45, MAT.teal);
   placeOnDesk(reset, controlDesk, -.82, 0, .01);
   placeOnDesk(source, controlDesk, 0, 0, .01);
   placeOnDesk(safe, controlDesk, .82, 0, .01);
@@ -53,5 +53,5 @@ export function build(ctx) {
   });
 
   makeInteractable(source, 'strategy_input', 'Periksa INPUT / sumber sinyal', activateInputSource);
-  makeInteractable(inputGoal, 'strategy_input_goal', 'Periksa INPUT / sumber sinyal', activateInputSource);
+  makeInteractable(inputGoal, 'strategy_input_goal', 'Periksa DIAGNOSTIK BUTTON', activateInputSource);
 }
