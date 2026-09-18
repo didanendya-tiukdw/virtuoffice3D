@@ -35,11 +35,11 @@ function installStyles() {
       place-items: center;
       padding: 24px;
       overflow: auto;
-      color: #f7f9fc;
+      color: #20343d;
       background:
-        radial-gradient(circle at 77% 17%, rgba(43, 138, 138, .24), transparent 28%),
-        radial-gradient(circle at 18% 84%, rgba(62, 99, 168, .28), transparent 34%),
-        linear-gradient(135deg, #050a16 0%, #0a1427 48%, #111d31 100%);
+        radial-gradient(circle at 77% 17%, rgba(43, 138, 138, .18), transparent 28%),
+        radial-gradient(circle at 18% 84%, rgba(62, 99, 168, .14), transparent 34%),
+        linear-gradient(135deg, #e8f1ef 0%, #eef2f4 48%, #f5efe5 100%);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
@@ -48,10 +48,10 @@ function installStyles() {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: .28;
+      opacity: .34;
       background-image:
-        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+        linear-gradient(rgba(32,52,61,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(32,52,61,.055) 1px, transparent 1px);
       background-size: 42px 42px;
       mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
     }
@@ -61,7 +61,7 @@ function installStyles() {
       inset: 0;
       pointer-events: none;
       overflow: hidden;
-      opacity: .82;
+      opacity: .58;
     }
 
     .vo-office-backdrop svg {
@@ -69,7 +69,7 @@ function installStyles() {
       inset: auto 0 0 0;
       width: 100%;
       height: min(62vh, 620px);
-      filter: drop-shadow(0 -20px 70px rgba(0,0,0,.18));
+      filter: drop-shadow(0 -20px 70px rgba(43, 67, 75, .14));
     }
 
     .vo-floating-note {
@@ -78,11 +78,11 @@ function installStyles() {
       place-items: center;
       width: 52px;
       height: 52px;
-      border: 1px solid rgba(255,255,255,.10);
+      border: 1px solid rgba(43, 67, 75, .14);
       border-radius: 15px;
-      background: rgba(255,255,255,.045);
+      background: rgba(255,255,255,.56);
       backdrop-filter: blur(8px);
-      color: rgba(255,255,255,.45);
+      color: rgba(32,52,61,.52);
       font-size: 25px;
       animation: voFloat 5.2s ease-in-out infinite;
     }
@@ -97,11 +97,11 @@ function installStyles() {
       z-index: 2;
       width: min(760px, 100%);
       padding: clamp(30px, 6vw, 58px);
-      border: 1px solid rgba(255,255,255,.17);
+      border: 1px solid rgba(43, 67, 75, .16);
       border-radius: 26px;
-      background: linear-gradient(145deg, rgba(7,13,28,.90), rgba(13,23,42,.82));
+      background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(239,246,244,.91));
       backdrop-filter: blur(20px);
-      box-shadow: 0 30px 110px rgba(0,0,0,.50), inset 0 1px 0 rgba(255,255,255,.05);
+      box-shadow: 0 30px 110px rgba(43,67,75,.18), inset 0 1px 0 rgba(255,255,255,.78);
       text-align: center;
     }
 
@@ -109,10 +109,10 @@ function installStyles() {
       width: fit-content;
       margin: 0 auto 16px;
       padding: 7px 11px;
-      border: 1px solid rgba(125,211,252,.22);
+      border: 1px solid rgba(43,138,138,.28);
       border-radius: 999px;
-      background: rgba(14,165,233,.08);
-      color: #7dd3fc;
+      background: rgba(43,138,138,.10);
+      color: #217878;
       font-size: 10px;
       font-weight: 900;
       letter-spacing: .18em;
@@ -125,13 +125,13 @@ function installStyles() {
       line-height: .96;
       letter-spacing: -.048em;
       font-weight: 950;
-      text-shadow: 0 12px 38px rgba(0,0,0,.30);
+      text-shadow: 0 8px 24px rgba(43,67,75,.16);
     }
 
     .vo-title-heading span {
       display: block;
       margin-top: 10px;
-      color: rgba(255,255,255,.72);
+      color: #55707a;
       font-size: .45em;
       letter-spacing: -.01em;
       font-weight: 700;
@@ -140,7 +140,7 @@ function installStyles() {
     .vo-title-copy {
       max-width: 560px;
       margin: 22px auto 0;
-      color: rgba(238,244,255,.73);
+      color: #52656d;
       font-size: 14px;
       line-height: 1.65;
     }
@@ -155,9 +155,9 @@ function installStyles() {
     .vo-office-chips span {
       padding: 6px 9px;
       border-radius: 7px;
-      background: rgba(255,255,255,.055);
-      border: 1px solid rgba(255,255,255,.075);
-      color: rgba(255,255,255,.56);
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(43,67,75,.12);
+      color: #557078;
       font-size: 10px;
       letter-spacing: .05em;
     }
@@ -171,7 +171,7 @@ function installStyles() {
     .vo-player-form label {
       display: block;
       margin: 0 0 9px;
-      color: rgba(255,255,255,.82);
+      color: #38515b;
       font-size: 11px;
       font-weight: 900;
       letter-spacing: .12em;
@@ -183,20 +183,20 @@ function installStyles() {
       height: 52px;
       padding: 0 16px;
       outline: none;
-      border: 1px solid rgba(255,255,255,.18);
+      border: 1px solid rgba(43,67,75,.20);
       border-radius: 11px;
-      background: rgba(255,255,255,.08);
-      color: #fff;
+      background: rgba(255,255,255,.78);
+      color: #20343d;
       font: inherit;
       font-size: 16px;
       transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
     }
 
-    .vo-name-input::placeholder { color: rgba(255,255,255,.34); }
+    .vo-name-input::placeholder { color: rgba(32,52,61,.44); }
     .vo-name-input:focus {
-      border-color: rgba(125,211,252,.78);
-      background: rgba(255,255,255,.11);
-      box-shadow: 0 0 0 4px rgba(125,211,252,.11);
+      border-color: rgba(43,138,138,.78);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(43,138,138,.12);
     }
 
     .vo-menu-actions {
@@ -221,38 +221,38 @@ function installStyles() {
 
     .vo-play-button {
       border: 0;
-      background: #f7f9fc;
-      color: #111827;
-      box-shadow: 0 10px 28px rgba(0,0,0,.24);
+      background: #2b8a8a;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(43,138,138,.24);
     }
     .vo-exit-button {
-      border: 1px solid rgba(255,255,255,.14);
-      background: rgba(255,255,255,.055);
-      color: rgba(255,255,255,.82);
+      border: 1px solid rgba(43,67,75,.18);
+      background: rgba(255,255,255,.56);
+      color: #38515b;
     }
 
     .vo-play-button:hover, .vo-exit-button:hover { transform: translateY(-1px); }
     .vo-play-button:active, .vo-exit-button:active { transform: translateY(1px); }
     .vo-play-button:disabled { cursor: not-allowed; opacity: .42; transform: none; }
-    .vo-exit-button:hover { background: rgba(194,96,61,.18); border-color: rgba(248,113,113,.28); }
+    .vo-exit-button:hover { background: rgba(194,96,61,.12); border-color: rgba(194,96,61,.42); }
 
     .vo-name-error {
       min-height: 20px;
       margin: 8px 2px 0;
-      color: #fca5a5;
+      color: #b94b43;
       font-size: 12px;
     }
 
     .vo-audio-note {
       margin-top: 16px;
-      color: rgba(255,255,255,.42);
+      color: #6b7d83;
       font-size: 10px;
       letter-spacing: .05em;
     }
 
     .vo-title-footer {
       margin-top: 22px;
-      color: rgba(255,255,255,.38);
+      color: #718189;
       font-size: 10px;
       letter-spacing: .13em;
       text-transform: uppercase;
@@ -288,22 +288,22 @@ function officeBackdropMarkup() {
       <svg viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax slice">
         <defs>
           <linearGradient id="voFloor" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#1b2940" stop-opacity=".5"/>
-            <stop offset="1" stop-color="#08111f" stop-opacity=".96"/>
+            <stop offset="0" stop-color="#c9d9d7" stop-opacity=".42"/>
+            <stop offset="1" stop-color="#aebfc1" stop-opacity=".86"/>
           </linearGradient>
           <linearGradient id="voWindow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#3e63a8" stop-opacity=".42"/>
-            <stop offset="1" stop-color="#2b8a8a" stop-opacity=".10"/>
+            <stop offset="0" stop-color="#6f9fbd" stop-opacity=".32"/>
+            <stop offset="1" stop-color="#2b8a8a" stop-opacity=".12"/>
           </linearGradient>
         </defs>
         <rect x="0" y="220" width="1600" height="400" fill="url(#voFloor)"/>
-        <g opacity=".45" stroke="#91a4c2" stroke-width="3" fill="url(#voWindow)">
+        <g opacity=".45" stroke="#6f8991" stroke-width="3" fill="url(#voWindow)">
           <rect x="70" y="36" width="315" height="285" rx="8"/>
           <rect x="1210" y="40" width="320" height="282" rx="8"/>
           <path d="M175 36v285M280 36v285M1318 40v282M1425 40v282"/>
           <path d="M70 178h315M1210 180h320"/>
         </g>
-        <g fill="#a7bad7" opacity=".13">
+        <g fill="#f7fbfa" opacity=".32">
           <rect x="92" y="218" width="48" height="103"/><rect x="150" y="174" width="66" height="147"/>
           <rect x="228" y="231" width="50" height="90"/><rect x="292" y="192" width="72" height="129"/>
           <rect x="1232" y="205" width="54" height="117"/><rect x="1298" y="154" width="63" height="168"/>
