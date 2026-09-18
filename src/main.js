@@ -4,6 +4,7 @@ import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { levels } from './levels/index.js';
 import { mountTitleScreen } from './title-screen.js';
 import { audio } from './audio.js';
+import picoControllerImageUrl from '../img/pico4controller.png';
 
 // =============================================================================
 // VIRTUOFFICE CORE ENGINE
@@ -108,6 +109,7 @@ renderer.xr.addEventListener('sessionstart', () => {
   document.body.classList.add('vr-mode');
   // local-floor already supplies the headset eye height; do not add desktop eye height again.
   player.position.y = 0;
+  showVrHelp();
   audio.startBgm();
   audio.playSfx('ui_click');
 });
@@ -115,6 +117,7 @@ renderer.xr.addEventListener('sessionend', () => {
   document.body.classList.remove('vr-mode');
   player.position.y = 1.55;
   if (xrToast) xrToast.visible = false;
+  hideVrHelp();
 });
 
 let messageTimer = null;
@@ -999,6 +1002,55 @@ xrToast.position.set(0, .34, -1.45);
 xrToast.visible = false;
 camera.add(xrToast);
 
+const xrHelpPanel = new THREE.Group();
+xrHelpPanel.visible = false;
+xrHelpPanel.renderOrder = 100;
+camera.add(xrHelpPanel);
+
+const xrHelpBackground = new THREE.Mesh(
+  new THREE.PlaneGeometry(4.25, 3.05),
+  new THREE.MeshBasicMaterial({ color: 0x07101d, transparent: true, opacity: .97, depthTest: false })
+);
+xrHelpBackground.position.set(0, 0, -2.55);
+xrHelpPanel.add(xrHelpBackground);
+
+const controllerTexture = new THREE.TextureLoader().load(picoControllerImageUrl);
+controllerTexture.colorSpace = THREE.SRGBColorSpace;
+const controllerImage = new THREE.Mesh(
+  new THREE.PlaneGeometry(3.6, 1.85),
+  new THREE.MeshBasicMaterial({ map: controllerTexture, transparent: true, depthTest: false })
+);
+controllerImage.position.set(0, .22, -2.52);
+xrHelpPanel.add(controllerImage);
+
+const xrHelpTitle = labelSprite('PETUNJUK CONTROLLER PICO 4', '#ffffff', 'rgba(5,10,22,.98)', .48);
+xrHelpTitle.scale.set(3.55, .5, 1);
+xrHelpTitle.position.set(0, 1.22, -2.5);
+xrHelpPanel.add(xrHelpTitle);
+
+const xrHelpText = labelSprite('Thumbstick: bergerak   ·   A: interaksi   ·   Trigger / Grip: interaksi', '#ffffff', 'rgba(5,10,22,.98)', .28);
+xrHelpText.scale.set(3.8, .34, 1);
+xrHelpText.position.set(0, -1.05, -2.5);
+xrHelpPanel.add(xrHelpText);
+
+const xrHelpDismiss = labelSprite('[A] / Trigger untuk mulai', '#7ee0dc', 'rgba(5,10,22,.98)', .3);
+xrHelpDismiss.scale.set(2.65, .36, 1);
+xrHelpDismiss.position.set(0, -1.38, -2.5);
+xrHelpPanel.add(xrHelpDismiss);
+
+let xrHelpVisible = false;
+function showVrHelp() {
+  xrHelpVisible = true;
+  xrHelpPanel.visible = true;
+  xrPrompt.visible = false;
+  if (xrToast) xrToast.visible = false;
+}
+
+function hideVrHelp() {
+  xrHelpVisible = false;
+  xrHelpPanel.visible = false;
+}
+
 function updateXrTransition(text, color = '#ffffff') {
   if (xrTransition.material.map) xrTransition.material.map.dispose();
   xrTransition.material.dispose();
@@ -1164,7 +1216,7 @@ function nearestInteractable() {
 }
 
 function updateVRProximity() {
-  if (!renderer.xr.isPresenting || transitioning) {
+  if (!renderer.xr.isPresenting || transitioning || xrHelpVisible) {
     activeVrTarget = null;
     xrPrompt.visible = false;
     return;
@@ -1272,6 +1324,10 @@ function updateDesktop(dt) {
 // Pico controllers can expose trigger as select and grip as squeeze depending on runtime.
 // We handle both so interaction is not tied to keyboard E.
 function vrInteract(controller) {
+  if (xrHelpVisible) {
+    hideVrHelp();
+    return;
+  }
   if (transitioning || performance.now() - lastVrInteractionAt < 400) return;
   lastVrInteractionAt = performance.now();
 
