@@ -226,7 +226,7 @@ function registerAnimation(fn) {
   return fn;
 }
 
-function labelSprite(text, color = '#ffffff', bg = 'rgba(8,14,28,.84)', scale = .72) {
+function labelSprite(text, color = '#f4fffd', bg = 'rgba(12,55,64,.92)', scale = .72) {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 128;
@@ -983,13 +983,13 @@ function updateQuestUI() {
   progressEl.textContent = `Level ${q.id} / ${levels.length} · script independen`;
 }
 
-const xrTransition = labelSprite('LEVEL SELESAI', '#ffffff', 'rgba(5,10,22,.94)', .55);
+const xrTransition = labelSprite('LEVEL SELESAI', '#f4fffd', 'rgba(12,55,64,.96)', .55);
 xrTransition.scale.set(1.9, .48, 1);
 xrTransition.position.set(0, 0, -1.7);
 xrTransition.visible = false;
 camera.add(xrTransition);
 
-const xrPrompt = labelSprite('[A] · INTERAKSI', '#ffffff', 'rgba(5,10,22,.94)', .48);
+const xrPrompt = labelSprite('[A] · INTERAKSI', '#c8fff6', 'rgba(12,55,64,.96)', .48);
 xrPrompt.scale.set(2.25, .56, 1);
 xrPrompt.position.set(0, -.28, -1.45);
 xrPrompt.visible = false;
@@ -1241,7 +1241,7 @@ function updateVRProximity() {
   const prompt = activeVrTarget.userData.interactable.prompt;
   if (xrPrompt.userData.prompt !== prompt) {
     xrPrompt.userData.prompt = prompt;
-    const replacement = labelSprite(`[A] · ${prompt}`, '#ffffff', 'rgba(5,10,22,.94)', .48);
+    const replacement = labelSprite(`[A] · ${prompt}`, '#c8fff6', 'rgba(12,55,64,.96)', .48);
     replacement.scale.copy(xrPrompt.scale);
     replacement.position.copy(xrPrompt.position);
     xrPrompt.material.dispose();
