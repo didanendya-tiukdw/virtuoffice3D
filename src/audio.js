@@ -1,10 +1,11 @@
 // =============================================================================
 // VIRTUOFFICE AUDIO ENGINE
 // -----------------------------------------------------------------------------
-// Procedural BGM + contextual SFX using the Web Audio API.
-// No external MP3/WAV assets are required, so the prototype remains portable.
+// Procedural SFX/BGM plus the title/results music track.
 // Audio starts only after a user gesture because browsers block autoplay.
 // =============================================================================
+
+import corporateBgmUrl from '../bgm/Corporate.mp3';
 
 class VirtuOfficeAudio {
   constructor() {
@@ -16,6 +17,10 @@ class VirtuOfficeAudio {
     this.bgmRunning = false;
     this.bgmTimer = null;
     this.noiseBuffer = null;
+    this.titleBgm = new Audio(corporateBgmUrl);
+    this.titleBgm.loop = true;
+    this.titleBgm.preload = 'auto';
+    this.titleBgm.volume = .34;
   }
 
   ensure() {
@@ -51,6 +56,7 @@ class VirtuOfficeAudio {
 
   setMuted(value) {
     this.muted = Boolean(value);
+    this.titleBgm.muted = this.muted;
     if (this.master && this.ctx) {
       this.master.gain.cancelScheduledValues(this.ctx.currentTime);
       this.master.gain.setTargetAtTime(this.muted ? 0 : 0.82, this.ctx.currentTime, 0.025);
@@ -144,6 +150,22 @@ class VirtuOfficeAudio {
     this.scheduleBgmLoop();
   }
 
+  async startTitleBgm() {
+    await this.unlock();
+    if (this.muted) return;
+    this.bgmRunning = false;
+    if (this.bgmTimer) clearTimeout(this.bgmTimer);
+    this.bgmTimer = null;
+    this.titleBgm.muted = false;
+    this.titleBgm.volume = .34;
+    try { await this.titleBgm.play(); } catch (_) {}
+  }
+
+  stopTitleBgm() {
+    this.titleBgm.pause();
+    this.titleBgm.currentTime = 0;
+  }
+
   scheduleBgmLoop() {
     if (!this.bgmRunning || !this.ctx) return;
 
@@ -171,6 +193,7 @@ class VirtuOfficeAudio {
     this.bgmRunning = false;
     if (this.bgmTimer) clearTimeout(this.bgmTimer);
     this.bgmTimer = null;
+    this.stopTitleBgm();
   }
 
   async playSfx(name) {

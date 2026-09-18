@@ -424,7 +424,7 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
 
   const activateAudioOnce = async () => {
     await audio.unlock();
-    audio.startBgm();
+    audio.startTitleBgm();
     root.removeEventListener('pointerdown', activateAudioOnce);
     root.removeEventListener('keydown', activateAudioOnce);
   };
@@ -442,7 +442,7 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
     sessionStorage.setItem('virtuoffice.playerName', playerName);
     await audio.unlock();
     audio.playSfx('ui_click');
-    audio.startBgm();
+    audio.stopTitleBgm();
 
     if (typeof onPlay === 'function') onPlay(playerName);
     destroy();

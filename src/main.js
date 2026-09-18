@@ -72,7 +72,7 @@ const exitGameBtn = document.querySelector('#exitGameBtn');
 const audioBtn = document.querySelector('#audioBtn');
 
 startBtn.addEventListener('click', async () => {
-  await audio.startBgm();
+  await audio.unlock();
   audio.playSfx('ui_click');
   controls.lock();
 });
@@ -91,7 +91,6 @@ audioBtn.addEventListener('click', async () => {
   await audio.unlock();
   const muted = audio.toggleMuted();
   if (!muted) {
-    audio.startBgm();
     audio.playSfx('ui_click');
   }
   updateAudioButton();
@@ -110,7 +109,7 @@ renderer.xr.addEventListener('sessionstart', () => {
   // local-floor already supplies the headset eye height; do not add desktop eye height again.
   player.position.y = 0;
   showVrHelp();
-  audio.startBgm();
+  audio.stopBgm();
   audio.playSfx('ui_click');
 });
 renderer.xr.addEventListener('sessionend', () => {
@@ -1113,7 +1112,7 @@ function createLevelContext() {
 
 function loadLevel(index) {
   if (index < 0 || index >= levels.length) return;
-  audio.startBgm();
+  audio.stopBgm();
   clearLevel();
   currentLevel = index;
   levelState = {};
@@ -1466,6 +1465,7 @@ function showResults() {
 }
 
 function presentResults() {
+  audio.startTitleBgm();
   audio.playSfx('result');
   resultPanel.hidden = false;
   postGameMenu.hidden = true;
@@ -1653,9 +1653,9 @@ const startIndex = Number.isInteger(requestedLevel) && requestedLevel >= 1 && re
 function startGame(name, requestedStartIndex = startIndex) {
   if (gameStarted) return;
   gameStarted = true;
+  audio.stopBgm();
   playerName = name;
   sessionStartedAt = Date.now();
-  audio.startBgm();
 
   playerLabel.textContent = `${playerName} · 12 MODULAR LEVELS · FPS / WEBXR`;
 
