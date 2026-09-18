@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storyboard — VirtuOffice: Hari Pertamamu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E2A44;
+    --ink-soft:#5A6478;
+    --paper:#E7EBF1;
+    --card:#FCFDFE;
+    --line:#C7CEDA;
+    --R:#C2603D; --I:#2B8A8A; --A:#9B4A8F; --S:#4C8B4A; --E:#C79A2E; --C:#3E63A8; --Y:#6B4CC0;
+    --frame-bg:#F3F5F9;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--paper),var(--paper)),
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(30,42,68,.035) 31px 32px),
+      repeating-linear-gradient(90deg, transparent 0 31px, rgba(30,42,68,.035) 31px 32px);
+    color:var(--ink);
+    font-family:"Inter",system-ui,sans-serif;
+    line-height:1.5;
+    padding:clamp(16px,4vw,48px);
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  /* ---- Clapper header ---- */
+  header{
+    border:2px solid var(--ink);
+    background:var(--card);
+    border-radius:4px;
+    overflow:hidden;
+    margin-bottom:34px;
+    box-shadow:6px 6px 0 rgba(30,42,68,.12);
+  }
+  .clap{
+    background:var(--ink);
+    color:var(--card);
+    padding:10px 20px;
+    display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;
+    font-family:"Space Mono",monospace;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    background-image:repeating-linear-gradient(115deg, var(--ink) 0 22px, #33405f 22px 44px);
+  }
+  .clap span{background:var(--ink);padding:2px 6px;border-radius:2px}
+  .head-body{padding:22px clamp(18px,3vw,32px) 26px}
+  h1{
+    font-family:"Archivo",sans-serif;font-weight:900;
+    font-size:clamp(30px,5.4vw,58px);line-height:.98;letter-spacing:-.02em;
+    margin:0 0 6px;text-transform:uppercase;
+  }
+  h1 small{display:block;font-size:.32em;font-weight:700;letter-spacing:.28em;color:var(--ink-soft);margin-bottom:10px}
+  .tagline{max-width:60ch;color:var(--ink-soft);font-size:15px;margin:8px 0 0}
+
+  /* ---- Legend ---- */
+  .legend{
+    display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:20px;
+    font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.05em;
+  }
+  .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 11px 4px 8px;background:var(--frame-bg)}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  /* ---- Act divider ---- */
+  .act{
+    display:flex;align-items:baseline;gap:16px;margin:40px 0 18px;
+  }
+  .act .no{
+    font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.2em;
+    color:var(--card);background:var(--actc,var(--ink));padding:5px 10px;border-radius:3px;white-space:nowrap;
+  }
+  .act h2{
+    font-family:"Archivo",sans-serif;font-weight:800;text-transform:uppercase;
+    font-size:clamp(17px,2.6vw,24px);letter-spacing:.01em;margin:0;
+  }
+  .act .rule{flex:1;height:2px;background:var(--actc,var(--ink));opacity:.4;border-radius:2px}
+  .act .dim{font-family:"Space Mono",monospace;font-size:11px;color:var(--actc);letter-spacing:.1em;white-space:nowrap}
+
+  /* ---- Grid ---- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
+
+  .panel{
+    background:var(--card);border:1.5px solid var(--line);border-radius:6px;overflow:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:4px 5px 0 rgba(30,42,68,.07);
+  }
+  .p-head{display:flex;align-items:stretch;border-bottom:1.5px solid var(--line)}
+  .p-no{
+    font-family:"Archivo",sans-serif;font-weight:900;font-size:26px;
+    display:flex;align-items:center;justify-content:center;
+    width:56px;color:var(--card);background:var(--pc,var(--ink));flex:none;
+  }
+  .p-meta{padding:8px 12px;min-width:0}
+  .p-title{font-family:"Archivo",sans-serif;font-weight:700;font-size:15px;letter-spacing:-.01em;line-height:1.15}
+  .p-shot{font-family:"Space Mono",monospace;font-size:10px;letter-spacing:.06em;color:var(--ink-soft);margin-top:3px;text-transform:uppercase}
+
+  /* ---- VR frame (signature) ---- */
+  .frame{position:relative;background:var(--frame-bg);border-bottom:1.5px solid var(--line)}
+  .frame svg{display:block;width:100%;height:auto}
+  .frame::before{ /* headset lens vignette */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 34px 10px rgba(30,42,68,.10);
+    -webkit-mask:radial-gradient(120% 78% at 50% 50%, transparent 60%, #000 100%);
+            mask:radial-gradient(120% 78% at 50% 50%, transparent 60%, #000 100%);
+  }
+  .frame .reticle{position:absolute;top:8px;right:9px;font-family:"Space Mono",monospace;font-size:9px;letter-spacing:.1em;color:var(--ink-soft);opacity:.7}
+  .frame .reticle::before{content:"◎ "}
+
+  .p-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .row{display:flex;gap:9px}
+  .tag{
+    font-family:"Space Mono",monospace;font-size:9.5px;font-weight:700;letter-spacing:.08em;
+    padding:2px 6px;border-radius:3px;height:fit-content;flex:none;text-transform:uppercase;color:var(--card);
+  }
+  .tag.act-tag{background:var(--pc,var(--ink))}
+  .row p{margin:0;font-size:13.5px;color:var(--ink)}
+  .obs{
+    border-top:1px dashed var(--line);padding-top:9px;margin-top:auto;
+    display:flex;gap:9px;
+  }
+  .obs .tag{background:transparent;color:var(--ink-soft);border:1px dashed currentColor}
+  .obs p{font-family:"Inter",sans-serif;font-size:12px;color:var(--ink-soft);font-style:italic;margin:0}
+
+  footer{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px;
+    font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.05em;color:var(--ink-soft);
+    display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+
+  /* line-art defaults inside svg */
+  svg .ln{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  svg .lnf{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  svg .thin{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  svg .dash{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 4;stroke-linecap:round}
+  svg text.lbl{font-family:"Space Mono",monospace;font-size:9px;fill:var(--ink-soft);letter-spacing:.04em}
+
+  @media (max-width:520px){
+    .p-no{width:46px;font-size:22px}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .panel{opacity:0;transform:translateY(8px);animation:rise .5s ease forwards}
+    .grid .panel:nth-child(2){animation-delay:.05s}
+    .grid .panel:nth-child(3){animation-delay:.1s}
+    @keyframes rise{to{opacity:1;transform:none}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="clap">
+      <span>SCENE ▸ HARI KE-01</span><span>PROD ▸ RIASEC × DIGITAL BEHAVIOR</span><span>MEDIA ▸ VR / FIRST-PERSON</span><span>TAKE ▸ SINGLE-PLAYER</span>
+    </div>
+    <div class="head-body">
+      <h1><small>STORYBOARD · SERIOUS GAME</small>VirtuOffice<br>Hari Pertamamu</h1>
+      <p class="tagline">Alur satu hari kerja di kantor virtual. 12 quest yang tampak seperti pekerjaan biasa — di baliknya, sistem mengobservasi <em>cara</em> pemain bertindak untuk memetakan kecenderungan karier (Holland/RIASEC). Setiap panel dibingkai seperti yang dilihat pemain lewat headset.</p>
+      <div class="legend">
+        <span class="chip"><i class="dot" style="background:var(--R)"></i>Realistic</span>
+        <span class="chip"><i class="dot" style="background:var(--I)"></i>Investigative</span>
+        <span class="chip"><i class="dot" style="background:var(--A)"></i>Artistic</span>
+        <span class="chip"><i class="dot" style="background:var(--S)"></i>Social</span>
+        <span class="chip"><i class="dot" style="background:var(--E)"></i>Enterprising</span>
+        <span class="chip"><i class="dot" style="background:var(--C)"></i>Conventional</span>
+        <span class="chip"><i class="dot" style="background:var(--Y)"></i>Hasil (Var. Y)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ ACT 1 ============ -->
+  <div class="act" style="--actc:var(--R)">
+    <span class="no">BABAK 01</span><h2>Adaptasi</h2><span class="dim">REALISTIC</span><span class="rule"></span>
+  </div>
+  <div class="grid">
+
+    <!-- P01 -->
+    <article class="panel" style="--pc:var(--R)">
+      <div class="p-head"><div class="p-no">01</div><div class="p-meta"><div class="p-title">Selamat Datang</div><div class="p-shot">POV · Meja kerja · PC mati</div></div></div>
+      <div class="frame"><span class="reticle">REC</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="POV pemain melihat NPC atasan menyambut di meja kerja dengan PC mati">
+          <!-- desk -->
+          <path class="ln" d="M20 150 H300"/>
+          <!-- monitor off -->
+          <rect class="ln" x="60" y="86" width="66" height="44" rx="3"/>
+          <path class="ln" d="M93 130 v10 M78 141 h30"/>
+          <line class="thin" x1="70" y1="96" x2="116" y2="120"/><line class="thin" x1="116" y1="96" x2="70" y2="120"/>
+          <!-- tower -->
+          <rect class="ln" x="133" y="96" width="20" height="46" rx="2"/><circle class="thin" cx="143" cy="106" r="2.5"/>
+          <!-- NPC waving -->
+          <circle class="ln" cx="235" cy="70" r="13"/>
+          <path class="ln" d="M235 83 v34 M235 92 l-16 6 M235 92 l18 -10 M235 117 l-10 26 M235 117 l11 26"/>
+          <!-- speech bubble -->
+          <path class="thin" d="M190 30 h70 a6 6 0 0 1 6 6 v18 a6 6 0 0 1 -6 6 h-40 l-10 10 v-10 h-20 a6 6 0 0 1 -6 -6 v-18 a6 6 0 0 1 6 -6 z"/>
+          <text class="lbl" x="203" y="46">"Silakan mulai</text><text class="lbl" x="203" y="56">bekerja..."</text>
+          <!-- controllers -->
+          <path class="ln" d="M40 178 q10 -18 26 -14 M280 178 q-10 -18 -26 -14"/>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Nyalakan PC, login sistem, buka dokumen kerja. Setelah sambutan, NPC berhenti memberi petunjuk.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Kecepatan adaptasi & kemandirian mengoperasikan perangkat tanpa arahan.</p></div>
+      </div>
+    </article>
+
+    <!-- P02 -->
+    <article class="panel" style="--pc:var(--R)">
+      <div class="p-head"><div class="p-no">02</div><div class="p-meta"><div class="p-title">Layar yang Membandel</div><div class="p-shot">CU · Monitor gelap · CPU nyala</div></div></div>
+      <div class="frame"><span class="reticle">CU</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Monitor tetap gelap padahal CPU menyala, kabel-kabel terlihat">
+          <path class="ln" d="M20 150 H300"/>
+          <rect class="lnf" x="96" y="60" width="88" height="58" rx="4" fill="var(--ink)" opacity=".82"/>
+          <rect class="ln" x="96" y="60" width="88" height="58" rx="4" fill="none"/>
+          <path class="ln" d="M140 118 v14 M120 143 h40"/>
+          <text x="128" y="96" font-family="Space Mono,monospace" font-size="26" fill="#fff">?</text>
+          <!-- CPU with green light -->
+          <rect class="ln" x="200" y="72" width="26" height="60" rx="3"/>
+          <circle cx="213" cy="86" r="4" fill="var(--S)"/><circle class="thin" cx="213" cy="86" r="4"/>
+          <text class="lbl" x="198" y="146">ON</text>
+          <!-- loose cable -->
+          <path class="dash" d="M184 108 q26 20 16 24"/>
+          <text class="lbl" x="196" y="60">HDMI?</text>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Troubleshoot mandiri: cek power monitor, kabel daya, HDMI/VGA, sumber listrik, atau restart.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Ragam solusi yang dicoba & ketuntasan menyelesaikan masalah teknis.</p></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ ACT 2 ============ -->
+  <div class="act" style="--actc:var(--I)">
+    <span class="no">BABAK 02</span><h2>Investigasi</h2><span class="dim">INVESTIGATIVE</span><span class="rule"></span>
+  </div>
+  <div class="grid">
+
+    <!-- P03 -->
+    <article class="panel" style="--pc:var(--I)">
+      <div class="p-head"><div class="p-no">03</div><div class="p-meta"><div class="p-title">Jangan Asal Pencet</div><div class="p-shot">CU · Warning · Aksi berulang</div></div></div>
+      <div class="frame"><span class="reticle">WRN</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Layar memunculkan peringatan karena tombol ditekan berulang">
+          <path class="ln" d="M20 150 H300"/>
+          <rect class="ln" x="78" y="52" width="120" height="76" rx="4"/>
+          <path class="ln" d="M138 128 v12 M116 150 h44"/>
+          <!-- warning popup -->
+          <path class="lnf" d="M118 70 l20 34 h-40 z" fill="var(--E)" opacity=".9"/>
+          <path class="ln" d="M118 70 l20 34 h-40 z" fill="none"/>
+          <path class="ln" d="M118 84 v9 M118 99 v.5" stroke="var(--ink)"/>
+          <text class="lbl" x="96" y="120">"Coba solusi lain!"</text>
+          <!-- repeated tap hand + loop arrows -->
+          <path class="ln" d="M244 96 q-8 -6 -4 -16 q10 -2 12 8 l0 30"/>
+          <path class="thin" d="M232 118 a20 20 0 1 1 22 0" marker-end=""/>
+          <path class="lnf" d="M254 116 l4 8 l-9 -1 z" fill="var(--ink)"/>
+          <text class="lbl" x="224" y="150">×5</text>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Menekan tombol yang sama berulang memunculkan warning. Pemain harus berhenti & ganti strategi agar hilang.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Mengamati & mengevaluasi sebelum bertindak vs mengulang tanpa berpikir.</p></div>
+      </div>
+    </article>
+
+    <!-- P04 -->
+    <article class="panel" style="--pc:var(--I)">
+      <div class="p-head"><div class="p-no">04</div><div class="p-meta"><div class="p-title">Cetak yang Tepat</div><div class="p-shot">WIDE · 5 file · 2 printer</div></div></div>
+      <div class="frame"><span class="reticle">WS</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Lima file dengan nama acak dan dua printer warna dan hitam putih">
+          <!-- files row -->
+          <g>
+            <rect class="ln" x="24" y="34" width="26" height="34" rx="2"/><path class="thin" d="M42 34 v8 h8"/>
+            <rect class="ln" x="58" y="34" width="26" height="34" rx="2"/><path class="thin" d="M76 34 v8 h8"/>
+            <rect class="ln" x="92" y="34" width="26" height="34" rx="2"/><path class="thin" d="M110 34 v8 h8"/>
+            <rect class="ln" x="126" y="34" width="26" height="34" rx="2"/><path class="thin" d="M144 34 v8 h8"/>
+            <rect class="lnf" x="160" y="34" width="26" height="34" rx="2" fill="var(--I)" opacity=".22"/><rect class="ln" x="160" y="34" width="26" height="34" rx="2" fill="none"/><path class="thin" d="M178 34 v8 h8"/>
+          </g>
+          <text class="lbl" x="24" y="82">dok_x7 · a29 · r_04 · f9 · REPORT✓</text>
+          <!-- arrow to color printer -->
+          <path class="ln" d="M173 88 q30 26 60 30"/><path class="lnf" d="M233 118 l-11 -1 l6 -9 z"/>
+          <!-- color printer -->
+          <rect class="ln" x="222" y="120" width="56" height="34" rx="4"/><rect class="thin" x="232" y="112" width="30" height="12" rx="2"/><path class="ln" d="M232 140 h36"/>
+          <circle cx="230" cy="147" r="3" fill="var(--A)"/><circle cx="240" cy="147" r="3" fill="var(--I)"/><circle cx="250" cy="147" r="3" fill="var(--E)"/>
+          <text class="lbl" x="226" y="170">WARNA</text>
+          <!-- bw printer -->
+          <rect class="thin" x="150" y="120" width="52" height="32" rx="4" opacity=".55"/><path class="thin" d="M160 112 h28 v10" opacity=".55"/>
+          <text class="lbl" x="158" y="170">B/W</text>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Telusuri 5 file bernama acak, temukan laporan yang benar, cetak di printer <b>warna</b> (harus sesuai).</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Rasa ingin tahu eksploratif & ketepatan menguji berbagai kemungkinan.</p></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ ACT 3 ============ -->
+  <div class="act" style="--actc:var(--A)">
+    <span class="no">BABAK 03</span><h2>Kreativitas</h2><span class="dim">ARTISTIC</span><span class="rule"></span>
+  </div>
+  <div class="grid">
+
+    <!-- P05 -->
+    <article class="panel" style="--pc:var(--A)">
+      <div class="p-head"><div class="p-no">05</div><div class="p-meta"><div class="p-title">Beberes Ruang Kerja</div><div class="p-shot">WIDE · Sebelum ▸ sesudah</div></div></div>
+      <div class="frame"><span class="reticle">WS</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Ruang berantakan ditata ulang menjadi rapi">
+          <!-- messy side -->
+          <rect class="thin" x="14" y="30" width="120" height="120" rx="4"/>
+          <g transform="rotate(-14 60 90)"><rect class="ln" x="40" y="70" width="40" height="24" rx="2"/></g>
+          <g transform="rotate(22 90 120)"><rect class="ln" x="78" y="104" width="22" height="22" rx="2"/></g>
+          <line class="thin" x1="30" y1="130" x2="46" y2="118"/><line class="thin" x1="100" y1="50" x2="112" y2="62"/>
+          <text class="lbl" x="42" y="26">BERANTAKAN</text>
+          <!-- arrow -->
+          <path class="ln" d="M142 90 h30"/><path class="lnf" d="M172 90 l-10 -6 v12 z"/>
+          <!-- tidy side -->
+          <rect class="thin" x="184" y="30" width="120" height="120" rx="4"/>
+          <rect class="ln" x="210" y="74" width="46" height="24" rx="2"/>
+          <rect class="ln" x="224" y="104" width="20" height="20" rx="2"/>
+          <path class="ln" d="M282 62 v72"/><rect class="thin" x="272" y="70" width="20" height="26" rx="2"/>
+          <text class="lbl" x="212" y="146">tata 5 item</text>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Tata ulang layout ruang (meja, kursi, 5 objek) di ruangan yang sama secara bebas.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Keunikan & inovasi solusi penataan dibanding pola umum.</p></div>
+      </div>
+    </article>
+
+    <!-- P06 -->
+    <article class="panel" style="--pc:var(--A)">
+      <div class="p-head"><div class="p-no">06</div><div class="p-meta"><div class="p-title">Sentuhan Pribadi</div><div class="p-shot">MED · Tambah aksesori</div></div></div>
+      <div class="frame"><span class="reticle">MS</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Menambah aksesori dekoratif seperti vas bunga dan boneka ke meja">
+          <path class="ln" d="M30 140 H290"/>
+          <rect class="ln" x="70" y="96" width="180" height="44" rx="3"/>
+          <!-- plant/vase -->
+          <path class="ln" d="M96 96 v-14 a10 10 0 0 1 20 0 v14"/><path class="ln" d="M106 82 v-14 M106 74 l-10 -8 M106 76 l12 -10"/>
+          <!-- picture frame -->
+          <rect class="ln" x="150" y="60" width="34" height="30" rx="2"/><path class="thin" d="M150 82 l10 -12 l8 8 l6 -6 l10 10"/>
+          <!-- little figure/doll -->
+          <circle class="ln" cx="220" cy="80" r="8"/><path class="ln" d="M220 88 v10 M214 92 h12"/>
+          <!-- placement sparkle -->
+          <path class="thin" d="M255 66 l0 10 M250 71 h10 M247 60 l2 3 M263 60 l-2 3" stroke="var(--A)"/>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Tambahkan 3 aksesori (vas, bingkai, boneka, tanaman) untuk mempercantik tata letak visual.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Ekspresi ide melalui elemen visual & komposisi estetis.</p></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ ACT 4 ============ -->
+  <div class="act" style="--actc:var(--S)">
+    <span class="no">BABAK 04</span><h2>Kolaborasi</h2><span class="dim">SOCIAL</span><span class="rule"></span>
+  </div>
+  <div class="grid">
+
+    <!-- P07 -->
+    <article class="panel" style="--pc:var(--S)">
+      <div class="p-head"><div class="p-no">07</div><div class="p-meta"><div class="p-title">Rekan Butuh Bantuan</div><div class="p-shot">MED · NPC haus · pilihan</div></div></div>
+      <div class="frame"><span class="reticle">MS</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="NPC dengan indikator haus, pemain menawarkan botol minum">
+          <path class="ln" d="M20 152 H300"/>
+          <!-- NPC -->
+          <circle class="ln" cx="110" cy="78" r="14"/><path class="ln" d="M110 92 v34 M110 100 l-16 10 M110 100 l16 8 M110 126 l-11 24 M110 126 l11 24"/>
+          <!-- thirst drop icon -->
+          <path class="lnf" d="M110 40 c8 8 8 14 0 18 c-8 -4 -8 -10 0 -18 z" fill="var(--S)" opacity=".85"/>
+          <path class="ln" d="M110 40 c8 8 8 14 0 18 c-8 -4 -8 -10 0 -18 z" fill="none"/>
+          <!-- player hand offering bottle -->
+          <rect class="ln" x="210" y="96" width="16" height="34" rx="5"/><path class="ln" d="M212 96 v-6 h12 v6"/>
+          <path class="ln" d="M226 118 q22 6 40 -2"/>
+          <!-- choice fork -->
+          <path class="thin" d="M250 150 h40"/><text class="lbl" x="250" y="146">bantu?</text>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>NPC menampilkan indikator haus → cari botol minum & berikan. NPC lain minta dicarikan barang: bantu atau lewati.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Proaktivitas membantu & kualitas interaksi interpersonal.</p></div>
+      </div>
+    </article>
+
+    <!-- P08 -->
+    <article class="panel" style="--pc:var(--S)">
+      <div class="p-head"><div class="p-no">08</div><div class="p-meta"><div class="p-title">Dukungan untuk Tim</div><div class="p-shot">WIDE · 20 barang · menunjuk</div></div></div>
+      <div class="frame"><span class="reticle">WS</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Banyak kardus, pemain menunjuk barang untuk dipindahkan NPC">
+          <path class="ln" d="M20 150 H300"/>
+          <!-- stacks of boxes -->
+          <g class="thin">
+            <rect x="28" y="112" width="26" height="26"/><rect x="56" y="112" width="26" height="26"/><rect x="42" y="86" width="26" height="26"/>
+            <rect x="88" y="112" width="26" height="26"/><rect x="116" y="112" width="26" height="26"/><rect x="102" y="86" width="26" height="26"/>
+          </g>
+          <path class="thin" d="M41 99 h26 M55 125 h.1 M115 99 h26"/>
+          <!-- pointing player -->
+          <path class="ln" d="M150 120 l38 -18"/><path class="lnf" d="M188 102 l-12 1 l5 9 z"/>
+          <!-- NPC carrying box -->
+          <circle class="ln" cx="240" cy="74" r="13"/><path class="ln" d="M240 87 v30 M240 117 l-10 30 M240 117 l10 30"/>
+          <rect class="ln" x="222" y="92" width="36" height="24" rx="2"/>
+          <text class="lbl" x="26" y="80">±20 item</text>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Tunjuk barang yang perlu dipindah (dukungan informatif) & ikut memindahkan (instrumental). Ada misi lanjutan pilihan.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Perilaku suportif & menjaga suasana kelompok tetap positif.</p></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ ACT 5 ============ -->
+  <div class="act" style="--actc:var(--E)">
+    <span class="no">BABAK 05</span><h2>Kepemimpinan & Inisiatif</h2><span class="dim">ENTERPRISING</span><span class="rule"></span>
+  </div>
+  <div class="grid">
+
+    <!-- P09 -->
+    <article class="panel" style="--pc:var(--E)">
+      <div class="p-head"><div class="p-no">09</div><div class="p-meta"><div class="p-title">Menengahi & Mengarahkan</div><div class="p-shot">WIDE · 2 NPC · koordinasi</div></div></div>
+      <div class="frame"><span class="reticle">WS</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Pemain mengoordinasikan dua NPC yang berdiskusi soal masalah">
+          <path class="ln" d="M20 154 H300"/>
+          <!-- NPC old -->
+          <circle class="ln" cx="66" cy="80" r="12"/><path class="ln" d="M66 92 v30 M66 122 l-9 30 M66 122 l9 30 M66 100 l14 8"/>
+          <!-- NPC new -->
+          <circle class="ln" cx="150" cy="80" r="12"/><path class="ln" d="M150 92 v30 M150 122 l-9 30 M150 122 l9 30 M150 100 l-14 8"/>
+          <!-- conflict spark -->
+          <path class="thin" d="M104 66 l0 -10 M99 61 l10 0 M96 54 l3 4 M114 54 l-3 4" stroke="var(--E)"/>
+          <!-- player coordinating (bigger, front) -->
+          <circle class="ln" cx="250" cy="86" r="15"/><path class="ln" d="M250 101 v34 M250 111 l-18 -6 M250 111 l18 -6 M250 135 l-12 20 M250 135 l12 20"/>
+          <!-- speech: 3 checks -->
+          <path class="thin" d="M196 40 h58 a5 5 0 0 1 5 5 v16 a5 5 0 0 1 -5 5 h-30 l-8 8 v-8 h-20 a5 5 0 0 1 -5 -5 v-16 a5 5 0 0 1 5 -5z"/>
+          <path class="lnf" d="M204 52 l4 5 l8 -10 M220 52 l4 5 l8 -10 M236 52 l4 5 l8 -10" stroke="var(--E)" fill="none" stroke-width="2"/>
+          <text class="lbl" x="196" y="80">arahkan tim · 3 keputusan</text>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>NPC lama minta pemain menengahi & koordinasi dengan NPC baru. Ada 3 percakapan/keputusan yang di-cek pemain.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Mengambil peran memimpin & keputusan dalam situasi ambigu.</p></div>
+      </div>
+    </article>
+
+    <!-- P10 -->
+    <article class="panel" style="--pc:var(--E)">
+      <div class="p-head"><div class="p-no">10</div><div class="p-meta"><div class="p-title">Ambil Inisiatif</div><div class="p-shot">CU · Hidden quest · pesan online</div></div></div>
+      <div class="frame"><span class="reticle">CU</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="NPC lapar, pemain memesan makanan lewat smartphone">
+          <path class="ln" d="M20 154 H300"/>
+          <!-- NPC hungry -->
+          <circle class="ln" cx="80" cy="82" r="13"/><path class="ln" d="M80 95 v30 M80 125 l-9 28 M80 125 l9 28 M80 104 l14 6"/>
+          <!-- hunger icon (fork/plate) -->
+          <circle class="thin" cx="80" cy="46" r="10"/><path class="ln" d="M76 40 v12 M80 40 v12 M84 40 v12" stroke-width="1.6"/>
+          <!-- hand + smartphone -->
+          <rect class="ln" x="196" y="52" width="58" height="100" rx="8"/>
+          <rect class="thin" x="204" y="66" width="42" height="10" rx="2"/>
+          <rect class="thin" x="204" y="82" width="42" height="26" rx="2"/><path class="thin" d="M210 95 h16 M210 100 h24"/>
+          <rect class="lnf" x="204" y="116" width="42" height="16" rx="3" fill="var(--E)" opacity=".9"/><rect class="thin" x="204" y="116" width="42" height="16" rx="3" fill="none"/>
+          <text x="209" y="127" font-family="Space Mono,monospace" font-size="8" fill="#fff">PESAN</text>
+          <path class="ln" d="M100 120 q40 20 88 8"/>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Hidden quest: NPC lapar, hanya ada air. Berinisiatif buka smartphone, cari tahu selera tiap NPC, pesan makanan online. Misi buang sampah opsional.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Bertindak tanpa menunggu instruksi & mengambil tanggung jawab.</p></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ ACT 6 ============ -->
+  <div class="act" style="--actc:var(--C)">
+    <span class="no">BABAK 06</span><h2>Penutupan</h2><span class="dim">CONVENTIONAL</span><span class="rule"></span>
+  </div>
+  <div class="grid">
+
+    <!-- P11 -->
+    <article class="panel" style="--pc:var(--C)">
+      <div class="p-head"><div class="p-no">11</div><div class="p-meta"><div class="p-title">Laporan Akhir Hari</div><div class="p-shot">MED · Shutdown: dua jalan</div></div></div>
+      <div class="frame"><span class="reticle">MS</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Pilihan mematikan komputer: cabut kabel atau shutdown yang benar">
+          <path class="ln" d="M20 152 H300"/>
+          <!-- CPU center -->
+          <rect class="ln" x="138" y="70" width="44" height="70" rx="4"/><circle class="thin" cx="160" cy="86" r="5"/>
+          <!-- fork lines -->
+          <path class="ln" d="M138 105 q-40 6 -60 30"/>
+          <path class="ln" d="M182 105 q40 6 60 30"/>
+          <!-- wrong: pull cable -->
+          <path class="thin" d="M40 150 q10 -10 26 -8"/><path class="lnf" d="M40 150 l0 -10 l9 6 z" fill="var(--R)"/>
+          <path class="ln" d="M30 138 l14 14 M44 138 l-14 14" stroke="var(--R)" stroke-width="2"/>
+          <text class="lbl" x="18" y="170" fill="var(--R)">CABUT KABEL ✕</text>
+          <!-- right: shutdown menu -->
+          <rect class="ln" x="236" y="118" width="60" height="30" rx="4"/><text x="244" y="138" font-family="Space Mono,monospace" font-size="9" fill="var(--ink)">Shutdown</text>
+          <path class="lnf" d="M300 128 l4 5 l8 -10" fill="none" stroke="var(--S)" stroke-width="2.4" transform="translate(-14,-2)"/>
+          <text class="lbl" x="240" y="170" fill="var(--S)">BENAR ✓</text>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Review hasil hari itu (nyalakan PC, cetak warna, tiap quest). Tutup dengan shutdown yang benar — bukan cabut kabel. Skor bintang ★–★★★.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Kepatuhan prosedur & konsistensi mengikuti aturan kerja.</p></div>
+      </div>
+    </article>
+
+    <!-- P12 -->
+    <article class="panel" style="--pc:var(--C)">
+      <div class="p-head"><div class="p-no">12</div><div class="p-meta"><div class="p-title">Cek Ulang</div><div class="p-shot">CU · Checklist quest</div></div></div>
+      <div class="frame"><span class="reticle">CU</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Layar checklist quest dengan tanda centang diperiksa dengan kaca pembesar">
+          <rect class="ln" x="52" y="26" width="150" height="128" rx="6"/>
+          <g stroke-width="2">
+            <path class="lnf" d="M70 52 l5 6 l10 -13" fill="none" stroke="var(--S)"/><path class="thin" d="M96 52 h84"/>
+            <path class="lnf" d="M70 78 l5 6 l10 -13" fill="none" stroke="var(--S)"/><path class="thin" d="M96 78 h84"/>
+            <path class="lnf" d="M70 104 l5 6 l10 -13" fill="none" stroke="var(--S)"/><path class="thin" d="M96 104 h70"/>
+            <rect class="thin" x="66" y="124" width="14" height="14" rx="2"/><path class="thin" d="M96 130 h60"/>
+          </g>
+          <!-- magnifier -->
+          <circle class="ln" cx="212" cy="118" r="24"/><path class="ln" d="M230 136 l24 22"/>
+          <path class="thin" d="M204 118 l6 7 l12 -15" stroke="var(--C)" stroke-width="2.4" fill="none"/>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Buka mode monitoring quest, periksa checklist tiap tugas dari awal, pastikan semua lengkap sebelum benar-benar selesai.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>Ketelitian, akurasi & kerja sistematis.</p></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ EPILOG ============ -->
+  <div class="act" style="--actc:var(--Y)">
+    <span class="no">EPILOG</span><h2>Hasil</h2><span class="dim">VARIABEL Y · 13–15</span><span class="rule"></span>
+  </div>
+  <div class="grid">
+
+    <!-- P13 -->
+    <article class="panel" style="--pc:var(--Y)">
+      <div class="p-head"><div class="p-no">13</div><div class="p-meta"><div class="p-title">Laporan Karier</div><div class="p-shot">SCREEN · Radar RIASEC · reveal</div></div></div>
+      <div class="frame"><span class="reticle">END</span>
+        <svg viewBox="0 0 320 180" role="img" aria-label="Layar hasil menampilkan grafik radar RIASEC dan rekomendasi karier">
+          <!-- radar hexagon -->
+          <g transform="translate(96,92)">
+            <polygon class="thin" points="0,-56 48,-28 48,28 0,56 -48,28 -48,-28"/>
+            <polygon class="thin" points="0,-34 30,-17 30,17 0,34 -30,17 -30,-17" opacity=".6"/>
+            <line class="thin" x1="0" y1="0" x2="0" y2="-56"/><line class="thin" x1="0" y1="0" x2="48" y2="-28"/><line class="thin" x1="0" y1="0" x2="48" y2="28"/><line class="thin" x1="0" y1="0" x2="0" y2="56"/><line class="thin" x1="0" y1="0" x2="-48" y2="28"/><line class="thin" x1="0" y1="0" x2="-48" y2="-28"/>
+            <polygon points="0,-30 40,-24 22,20 0,44 -30,16 -34,-18" fill="var(--Y)" opacity=".22" stroke="var(--Y)" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="0" cy="-30" r="3" fill="var(--R)"/><circle cx="40" cy="-24" r="3" fill="var(--I)"/><circle cx="22" cy="20" r="3" fill="var(--A)"/><circle cx="0" cy="44" r="3" fill="var(--S)"/><circle cx="-30" cy="16" r="3" fill="var(--E)"/><circle cx="-34" cy="-18" r="3" fill="var(--C)"/>
+          </g>
+          <text class="lbl" x="46" y="20">PROFIL BEHAVIORAL · DOMINAN: INVESTIGATIVE</text>
+          <!-- reco panel -->
+          <rect class="thin" x="196" y="40" width="104" height="104" rx="6"/>
+          <text x="206" y="60" font-family="Archivo,sans-serif" font-size="11" font-weight="700" fill="var(--ink)">REKOMENDASI</text>
+          <path class="thin" d="M206 70 h84"/>
+          <text class="lbl" x="206" y="86">▸ Data Science</text>
+          <text class="lbl" x="206" y="100">▸ AI / Research</text>
+          <text class="lbl" x="206" y="114">▸ Analis</text>
+          <text class="lbl" x="206" y="134" fill="var(--Y)">AI behavioral analytics ✦</text>
+        </svg>
+      </div>
+      <div class="p-body">
+        <div class="row"><span class="tag act-tag">AKSI</span><p>Skor 6 dimensi diakumulasi jadi radar RIASEC → dimensi tertinggi = kecenderungan dominan → rekomendasi jurusan & karier.</p></div>
+        <div class="obs"><span class="tag">OBS</span><p>AI/ML meng-cluster seluruh log perilaku → prediksi karier & saran pengembangan diri (Var. Y-13→15).</p></div>
+      </div>
+    </article>
+  </div>
+
+  <footer>
+    <span>VIRTUOFFICE · STORYBOARD v1</span>
+    <span>12 QUEST · 6 DIMENSI RIASEC · 1 EPILOG</span>
+    <span>DERIVED FROM: BENTUK KEGIATAN</span>
+  </footer>
+
+</div>
+</body>
+</html>
