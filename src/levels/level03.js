@@ -13,6 +13,7 @@ export function build(ctx) {
   } = ctx;
 
   const terminalDesk = desk(0, -1.45);
+  terminalDesk.scale.x = 1.6;
   const screen = monitor(terminalDesk);
   attachLabel(screen, 'TERMINAL DIAGNOSTIK', 1.15, '#7ee0dc');
 
