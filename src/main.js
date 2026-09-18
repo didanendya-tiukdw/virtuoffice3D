@@ -1028,7 +1028,7 @@ xrHelpTitle.scale.set(3.55, .5, 1);
 xrHelpTitle.position.set(0, 1.22, -2.5);
 xrHelpPanel.add(xrHelpTitle);
 
-const xrHelpText = labelSprite('Thumbstick: bergerak   ·   A: interaksi   ·   Trigger / Grip: interaksi', '#ff3b30', 'rgba(5,10,22,1)', .34);
+const xrHelpText = labelSprite('Thumbstick: bergerak · A: interaksi  ·  Trigger / Grip: interaksi', '#ff3b30', 'rgba(5,10,22,1)', .34);
 xrHelpText.scale.set(3.95, .4, 1);
 xrHelpText.position.set(0, -1.05, -2.5);
 xrHelpPanel.add(xrHelpText);
