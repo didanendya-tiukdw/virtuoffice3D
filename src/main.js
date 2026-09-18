@@ -977,7 +977,7 @@ xrTransition.position.set(0, 0, -1.7);
 xrTransition.visible = false;
 camera.add(xrTransition);
 
-const xrPrompt = labelSprite('TEKAN A · INTERAKSI', '#ffffff', 'rgba(5,10,22,.94)', .48);
+const xrPrompt = labelSprite('[A] · INTERAKSI', '#ffffff', 'rgba(5,10,22,.94)', .48);
 xrPrompt.scale.set(2.25, .56, 1);
 xrPrompt.position.set(0, -.28, -1.45);
 xrPrompt.visible = false;
@@ -1164,7 +1164,7 @@ function updateVRProximity() {
   const prompt = activeVrTarget.userData.interactable.prompt;
   if (xrPrompt.userData.prompt !== prompt) {
     xrPrompt.userData.prompt = prompt;
-    const replacement = labelSprite(`TEKAN A · ${prompt}`, '#ffffff', 'rgba(5,10,22,.94)', .48);
+    const replacement = labelSprite(`[A] · ${prompt}`, '#ffffff', 'rgba(5,10,22,.94)', .48);
     replacement.scale.copy(xrPrompt.scale);
     replacement.position.copy(xrPrompt.position);
     xrPrompt.material.dispose();
