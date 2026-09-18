@@ -114,15 +114,24 @@ renderer.xr.addEventListener('sessionstart', () => {
 renderer.xr.addEventListener('sessionend', () => {
   document.body.classList.remove('vr-mode');
   player.position.y = 1.55;
+  if (xrToast) xrToast.visible = false;
 });
 
 let messageTimer = null;
+let xrToast = null;
 function toast(msg, ms = 1700) {
   clearTimeout(messageTimer);
   messageEl.textContent = msg;
   messageEl.classList.add('show');
+  if (xrToast) {
+    if (xrToast.material.map) xrToast.material.map.dispose();
+    xrToast.material.dispose();
+    xrToast.material = labelSprite(msg, '#ffffff', 'rgba(5,10,22,.94)', .42).material;
+    xrToast.visible = renderer.xr.isPresenting;
+  }
   messageTimer = setTimeout(() => {
     messageEl.classList.remove('show');
+    if (xrToast) xrToast.visible = false;
     messageTimer = null;
   }, ms);
 }
@@ -229,7 +238,8 @@ function labelSprite(text, color = '#ffffff', bg = 'rgba(8,14,28,.84)', scale = 
     ctx.fillRect(8, 8, 496, 112);
   }
   ctx.fillStyle = color;
-  ctx.font = '700 34px Inter, Arial';
+  const fontSize = Math.min(34, Math.max(14, Math.floor(460 / Math.max(text.length * .55, 1))));
+  ctx.font = `700 ${fontSize}px Inter, Arial`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 256, 64);
@@ -982,6 +992,12 @@ xrPrompt.scale.set(2.25, .56, 1);
 xrPrompt.position.set(0, -.28, -1.45);
 xrPrompt.visible = false;
 camera.add(xrPrompt);
+
+xrToast = labelSprite('', '#ffffff', 'rgba(5,10,22,.94)', .42);
+xrToast.scale.set(2.7, .5, 1);
+xrToast.position.set(0, .34, -1.45);
+xrToast.visible = false;
+camera.add(xrToast);
 
 function updateXrTransition(text, color = '#ffffff') {
   if (xrTransition.material.map) xrTransition.material.map.dispose();
