@@ -103,18 +103,18 @@ export function build(ctx) {
   const texture = new Three.CanvasTexture(canvas);
   texture.colorSpace = Three.SRGBColorSpace;
   const panel = new Three.Mesh(
-    new Three.PlaneGeometry(8.8, 3.8),
+    new Three.PlaneGeometry(8.8, 3.3),
     new Three.MeshBasicMaterial({ map: texture, side: Three.DoubleSide })
   );
-  panel.position.set(0, 2.0, -5.72);
+  panel.position.set(0, 2.15, -5.72);
   panel.renderOrder = 10;
   levelRoot.add(panel);
 
   const frame = new Three.Mesh(
-    new Three.BoxGeometry(9.05, 4.05, .1),
+    new Three.BoxGeometry(9.05, 3.55, .1),
     new Three.MeshStandardMaterial({ color: 0x263d48, roughness: .45, metalness: .25 })
   );
-  frame.position.set(0, 2.0, -5.79);
+  frame.position.set(0, 2.15, -5.79);
   levelRoot.add(frame);
 
   const reportDesk = desk(0, 1.55);
@@ -125,7 +125,7 @@ export function build(ctx) {
 
   const menuButton = (x, label, color, id, onInteract) => {
     const group = new Three.Group();
-    group.position.set(x, .55, -4.65);
+    group.position.set(x, .2, -4.65);
     levelRoot.add(group);
     const background = new Three.Mesh(
       new Three.BoxGeometry(2.7, .48, .12),

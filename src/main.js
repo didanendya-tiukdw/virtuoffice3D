@@ -907,12 +907,14 @@ function roomShell(meta) {
 
   decorateRoom(meta);
 
-  const title = labelSprite(`LEVEL ${String(meta.id).padStart(2, '0')} · ${meta.category.toUpperCase()}`, catColors[meta.category], 'rgba(8,14,28,.88)', .92);
-  title.position.set(0, 2.72, -5.42);
-  levelRoot.add(title);
-  const sub = labelSprite(meta.room, '#ffffff', 'rgba(8,14,28,.76)', .68);
-  sub.position.set(0, 2.05, -5.4);
-  levelRoot.add(sub);
+  if (meta.id !== 13) {
+    const title = labelSprite(`LEVEL ${String(meta.id).padStart(2, '0')} · ${meta.category.toUpperCase()}`, catColors[meta.category], 'rgba(8,14,28,.88)', .92);
+    title.position.set(0, 2.72, -5.42);
+    levelRoot.add(title);
+    const sub = labelSprite(meta.room, '#ffffff', 'rgba(8,14,28,.76)', .68);
+    sub.position.set(0, 2.05, -5.4);
+    levelRoot.add(sub);
+  }
 }
 
 function clearLevel() {
