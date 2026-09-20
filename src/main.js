@@ -1094,7 +1094,7 @@ scene.add(xrResultPanel);
 
 const xrResultBackground = new THREE.Mesh(
   new THREE.PlaneGeometry(3.8, 3.05),
-  new THREE.MeshBasicMaterial({ color: 0x0c2a33, transparent: true, opacity: .98, depthTest: false })
+  new THREE.MeshBasicMaterial({ color: 0x0c2a33, transparent: true, opacity: .98, depthTest: false, side: THREE.DoubleSide })
 );
 xrResultBackground.position.set(0, 0, 0);
 xrResultBackground.renderOrder = 90;
@@ -1117,7 +1117,7 @@ xrResultPanel.add(xrResultSummary);
 
 const xrResultRadar = new THREE.Mesh(
   new THREE.PlaneGeometry(3.2, 2.44),
-  new THREE.MeshBasicMaterial({ transparent: true, depthTest: false })
+  new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, side: THREE.DoubleSide })
 );
 xrResultRadar.position.set(0, -.18, 0);
 xrResultRadar.renderOrder = 91;
@@ -1139,7 +1139,9 @@ function updateVrResultsPose() {
   const cameraDirection = new THREE.Vector3();
   xrCamera.getWorldDirection(cameraDirection);
   xrResultPanel.position.copy(cameraPosition).add(cameraDirection.multiplyScalar(2.5));
-  xrResultPanel.lookAt(cameraPosition);
+  xrResultPanel.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().extractRotation(xrCamera.matrixWorld)
+  );
   xrResultPanel.updateMatrixWorld(true);
 }
 
