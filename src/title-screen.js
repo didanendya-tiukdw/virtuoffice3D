@@ -291,9 +291,9 @@ function installStyles() {
       #${TITLE_ROOT_ID} { padding: 14px; }
       .vo-title-card { padding: 30px 22px; border-radius: 18px; }
       .vo-title-logos { min-height: 56px; margin: -8px 0 16px; }
-      .vo-title-logo.uncimi { height: 46px; }
-      .vo-title-logo.ukdw { height: 52px; }
-      .vo-title-logo.diktisaintek { width: 126px; }
+      .vo-title-logo.uncimi { height: 40px; }
+      .vo-title-logo.ukdw { height: 50px; }
+      .vo-title-logo.diktisaintek { width: 120px; }
       .vo-institution-logos { gap: 7px; }
       .vo-title-copy { font-size: 13px; }
       .vo-menu-actions { grid-template-columns: 1fr; }
