@@ -972,7 +972,9 @@ function updateQuestUI() {
   if (!mod) {
     levelBadge.textContent = 'EPILOG';
     questTitle.textContent = 'Hari kerja selesai';
-    questText.textContent = 'Laporan RIASEC prototype tersedia.';
+    questText.textContent = renderer.xr.isPresenting
+      ? 'Laporan RIASEC tersedia pada panel VR.'
+      : 'Laporan RIASEC prototype tersedia.';
     questCategory.textContent = 'HASIL';
     questCategory.style.color = '#a78bfa';
     progressEl.textContent = '12 / 12 level selesai';
@@ -1090,6 +1092,12 @@ xrResultTitle.position.set(0, 1.12, -2.5);
 xrResultTitle.renderOrder = 91;
 xrResultPanel.add(xrResultTitle);
 
+const xrResultSummary = labelSprite('HASIL RIASEC', '#ffffff', 'rgba(12,42,51,0)', .3);
+xrResultSummary.scale.set(3.25, .28, 1);
+xrResultSummary.position.set(0, .91, -2.5);
+xrResultSummary.renderOrder = 91;
+xrResultPanel.add(xrResultSummary);
+
 const xrResultRadar = new THREE.Mesh(
   new THREE.PlaneGeometry(3.2, 2.44),
   new THREE.MeshBasicMaterial({ transparent: true, depthTest: false })
@@ -1106,6 +1114,14 @@ xrResultPanel.add(xrResultHint);
 
 function showVrResults() {
   drawRadar();
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const [dominant, score] = sorted[0];
+  const summary = labelSprite(`${dominant} · ${score} poin`, catColors[dominant], 'rgba(12,42,51,0)', .3);
+  summary.scale.copy(xrResultSummary.scale);
+  summary.position.copy(xrResultSummary.position);
+  summary.renderOrder = xrResultSummary.renderOrder;
+  xrResultSummary.material.dispose();
+  xrResultSummary.material = summary.material;
   const canvas = document.querySelector('#radar');
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
