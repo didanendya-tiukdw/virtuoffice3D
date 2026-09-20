@@ -1084,18 +1084,21 @@ const xrResultBackground = new THREE.Mesh(
 );
 xrResultBackground.position.set(0, 0, -2.55);
 xrResultBackground.renderOrder = 90;
+xrResultBackground.frustumCulled = false;
 xrResultPanel.add(xrResultBackground);
 
 const xrResultTitle = labelSprite('LAPORAN HASIL KARIER', '#9de8dd', 'rgba(12,42,51,0)', .42);
 xrResultTitle.scale.set(3.2, .38, 1);
 xrResultTitle.position.set(0, 1.12, -2.5);
 xrResultTitle.renderOrder = 91;
+xrResultTitle.frustumCulled = false;
 xrResultPanel.add(xrResultTitle);
 
 const xrResultSummary = labelSprite('HASIL RIASEC', '#ffffff', 'rgba(12,42,51,0)', .3);
 xrResultSummary.scale.set(3.25, .28, 1);
 xrResultSummary.position.set(0, .91, -2.5);
 xrResultSummary.renderOrder = 91;
+xrResultSummary.frustumCulled = false;
 xrResultPanel.add(xrResultSummary);
 
 const xrResultRadar = new THREE.Mesh(
@@ -1104,13 +1107,22 @@ const xrResultRadar = new THREE.Mesh(
 );
 xrResultRadar.position.set(0, -.18, -2.5);
 xrResultRadar.renderOrder = 91;
+xrResultRadar.frustumCulled = false;
 xrResultPanel.add(xrResultRadar);
 
 const xrResultHint = labelSprite('Tekan trigger untuk kembali', '#c8fff6', 'rgba(12,42,51,0)', .28);
 xrResultHint.scale.set(2.7, .28, 1);
 xrResultHint.position.set(0, -1.19, -2.5);
 xrResultHint.renderOrder = 91;
+xrResultHint.frustumCulled = false;
 xrResultPanel.add(xrResultHint);
+
+function updateVrResultsPose() {
+  if (!xrResultPanel.visible || !renderer.xr.isPresenting) return;
+  camera.updateMatrixWorld(true);
+  camera.getWorldPosition(xrResultPanel.position);
+  camera.getWorldQuaternion(xrResultPanel.quaternion);
+}
 
 function showVrResults() {
   drawRadar();
@@ -1131,11 +1143,9 @@ function showVrResults() {
 
   // WebXR replaces the render camera with an ArrayCamera. Keep the report in
   // world space and copy that camera pose so it is visible in both eyes.
-  const xrCamera = renderer.xr.getCamera(camera);
-  xrCamera.updateMatrixWorld(true);
-  xrCamera.getWorldPosition(xrResultPanel.position);
-  xrCamera.getWorldQuaternion(xrResultPanel.quaternion);
+  updateVrResultsPose();
   xrResultPanel.visible = true;
+  updateVrResultsPose();
 }
 
 function hideVrResults() {
@@ -1781,6 +1791,7 @@ renderer.setAnimationLoop(() => {
     updateVRProximity();
     updateVRControllers();
     updateVR(dt);
+    updateVrResultsPose();
     for (const animate of levelAnimations) animate(dt, elapsed);
   }
   renderer.render(scene, camera);

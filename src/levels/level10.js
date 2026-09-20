@@ -8,7 +8,7 @@ export const meta = {
 
 export function build(ctx) {
   const {
-    npc, setNpcBehavior, desk, placeOnDesk, smartphone, attachLabel, makeInteractable,
+    npc, setNpcBehavior, desk, monitor, placeOnDesk, smartphone, attachLabel, makeInteractable,
     state, toast, logEvent, logError, completeLevel
   } = ctx;
 
@@ -20,6 +20,8 @@ export function build(ctx) {
   });
 
   const workDesk = desk(-2.2, .3);
+  const computer = monitor(workDesk, .35, -.08);
+  attachLabel(computer, 'Komputer', .72);
   const phone = smartphone(0, 0, 0, 0);
   placeOnDesk(phone, workDesk, -.25, 0, .035);
   attachLabel(phone, 'Smartphone', .72);
