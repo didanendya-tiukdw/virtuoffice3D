@@ -23,7 +23,7 @@ export function build(ctx) {
   const reset = actionConsole('RESET', 0, 0, 0, MAT.red);
   const source = actionConsole('INPUT', 0, 0, 0, MAT.teal);
   const safe = actionConsole('SAFE MODE', 0, 0, 0, MAT.gold);
-  const inputGoal = actionConsole('DIAGNOSTIK BUTTON', 0, 0, 0, MAT.teal);
+  const inputGoal = actionConsole('DIAGNOSTIK', 0, 0, 0, MAT.teal);
   placeOnDesk(reset, leftControlDesk, -.62, 0, .01);
   placeOnDesk(source, leftControlDesk, .62, 0, .01);
   placeOnDesk(safe, rightControlDesk, -.62, 0, .01);
