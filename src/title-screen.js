@@ -123,9 +123,9 @@ function installStyles() {
     }
 
     .vo-title-logos {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      display: flex;
       align-items: center;
+      justify-content: center;
       gap: 18px;
       min-height: 58px;
       margin: -6px 0 14px;
@@ -135,8 +135,6 @@ function installStyles() {
       display: flex;
       align-items: center;
       gap: 12px;
-      grid-column: 2;
-      justify-self: center;
     }
 
     .vo-title-logo {
@@ -149,8 +147,6 @@ function installStyles() {
     .vo-title-logo.uncimi { height: 40px; }
     .vo-title-logo.ukdw { height: 50px; }
     .vo-title-logo.diktisaintek {
-      grid-column: 3;
-      justify-self: end;
       width: 140px;
       height: auto;
     }
@@ -287,6 +283,11 @@ function installStyles() {
     }
 
     .vo-title-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
       margin-top: 16px;
       color: #718189;
       font-size: 10px;
@@ -294,9 +295,63 @@ function installStyles() {
       text-transform: uppercase;
     }
 
+    .vo-developer-button {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: #217878;
+      cursor: pointer;
+      font: inherit;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .vo-developer-button:hover { color: #c2603d; }
+
+    .vo-developer-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(20, 42, 49, .28);
+      backdrop-filter: blur(5px);
+    }
+
+    .vo-developer-dialog {
+      width: min(420px, 100%);
+      padding: 26px;
+      border: 1px solid rgba(43,67,75,.16);
+      border-radius: 18px;
+      background: #f8fcfb;
+      box-shadow: 0 24px 80px rgba(32,52,61,.24);
+      color: #20343d;
+      text-align: center;
+    }
+
+    .vo-developer-dialog h2 { margin: 0 0 10px; font-size: 21px; }
+    .vo-developer-dialog p { margin: 0; color: #52656d; line-height: 1.6; font-size: 13px; }
+    .vo-developer-close {
+      margin-top: 20px;
+      min-height: 40px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 9px;
+      background: #2b8a8a;
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 900;
+    }
+
     @media (max-width: 600px) {
       #${TITLE_ROOT_ID} { padding: 14px; }
-      .vo-title-card { padding: 30px 22px; border-radius: 18px; }
+      .vo-title-card { padding: 24px 18px; border-radius: 18px; }
       .vo-title-logos { min-height: 48px; margin: -4px 0 12px; gap: 8px; }
       .vo-title-logo.uncimi { height: 40px; }
       .vo-title-logo.ukdw { height: 50px; }
@@ -442,7 +497,17 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
       </form>
 
       <div class="vo-audio-note">♫ BGM aktif setelah interaksi pertama. Sound effect mengikuti setiap aksi pemain.</div>
-      <div class="vo-title-footer">13 Level · 6 Dimensi RIASEC · Single Player</div>
+      <div class="vo-title-footer">
+        <span>13 Level · 6 Dimensi RIASEC · Single Player</span>
+        <button class="vo-developer-button" type="button">Tim Pengembang</button>
+      </div>
+    </div>
+    <div class="vo-developer-modal" hidden>
+      <div class="vo-developer-dialog" role="dialog" aria-modal="true" aria-labelledby="vo-developer-title">
+        <h2 id="vo-developer-title">Tim Pengembang VirtuOffice</h2>
+        <p>VirtuOffice dikembangkan oleh tim pengembang dan peneliti lintas institusi untuk pembelajaran, simulasi lingkungan kerja, dan eksplorasi RIASEC.</p>
+        <button class="vo-developer-close" type="button">Tutup</button>
+      </div>
     </div>
   `;
   document.body.appendChild(root);
@@ -452,6 +517,9 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
   const playButton = root.querySelector('.vo-play-button');
   const exitButton = root.querySelector('.vo-exit-button');
   const error = root.querySelector('.vo-name-error');
+  const developerButton = root.querySelector('.vo-developer-button');
+  const developerModal = root.querySelector('.vo-developer-modal');
+  const developerClose = root.querySelector('.vo-developer-close');
 
   const previousName = sessionStorage.getItem('virtuoffice.playerName') || '';
   if (previousName) {
@@ -469,6 +537,27 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
   }
 
   input.addEventListener('input', validate);
+
+  developerButton.addEventListener('click', () => {
+    developerModal.hidden = false;
+    developerClose.focus();
+  });
+  developerClose.addEventListener('click', () => {
+    developerModal.hidden = true;
+    developerButton.focus();
+  });
+  developerModal.addEventListener('click', event => {
+    if (event.target === developerModal) {
+      developerModal.hidden = true;
+      developerButton.focus();
+    }
+  });
+  root.addEventListener('keydown', event => {
+    if (event.code === 'Escape' && !developerModal.hidden) {
+      developerModal.hidden = true;
+      developerButton.focus();
+    }
+  });
 
   const activateAudioOnce = async () => {
     await audio.unlock();
