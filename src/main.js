@@ -1676,7 +1676,7 @@ function resetSessionState() {
   xrTransition.visible = false;
   hideVrResults();
   startBtn.style.display = 'none';
-  playerLabel.textContent = '13 MODULAR LEVELS · FPS / WEBXR';
+  playerLabel.textContent = '13 MODULAR LEVELS · FPS · WEBXR';
   sessionStorage.removeItem('virtuoffice.playerName');
   updateQuestUI();
 }
