@@ -1,4 +1,7 @@
 import { audio } from './audio.js';
+import uncimiLogoUrl from '../img/uncimi.png';
+import ukdwLogoUrl from '../img/ukdw.png';
+import diktisaintekLogoUrl from '../img/diktisaintekberdampak.png';
 
 // =============================================================================
 // VIRTUOFFICE TITLE SCREEN
@@ -118,6 +121,32 @@ function installStyles() {
       letter-spacing: .18em;
       text-transform: uppercase;
     }
+
+    .vo-title-logos {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 82px;
+      margin: -12px 0 22px;
+    }
+
+    .vo-institution-logos {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .vo-title-logo {
+      display: block;
+      width: auto;
+      height: 72px;
+      object-fit: contain;
+    }
+
+    .vo-title-logo.uncimi { height: 68px; }
+    .vo-title-logo.ukdw { height: 76px; }
+    .vo-title-logo.diktisaintek { width: 184px; height: auto; }
 
     .vo-title-heading {
       margin: 0;
@@ -261,6 +290,11 @@ function installStyles() {
     @media (max-width: 600px) {
       #${TITLE_ROOT_ID} { padding: 14px; }
       .vo-title-card { padding: 30px 22px; border-radius: 18px; }
+      .vo-title-logos { min-height: 56px; margin: -8px 0 16px; }
+      .vo-title-logo.uncimi { height: 46px; }
+      .vo-title-logo.ukdw { height: 52px; }
+      .vo-title-logo.diktisaintek { width: 126px; }
+      .vo-institution-logos { gap: 7px; }
       .vo-title-copy { font-size: 13px; }
       .vo-menu-actions { grid-template-columns: 1fr; }
       .vo-office-backdrop svg { height: 46vh; }
@@ -362,6 +396,13 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
   root.innerHTML = `
     ${officeBackdropMarkup()}
     <div class="vo-title-card">
+      <div class="vo-title-logos" aria-label="Logo institusi pendukung">
+        <div class="vo-institution-logos">
+          <img class="vo-title-logo uncimi" src="${uncimiLogoUrl}" alt="Logo Universitas Cipasung Tasikmalaya" />
+          <img class="vo-title-logo ukdw" src="${ukdwLogoUrl}" alt="Logo Universitas Kristen Duta Wacana" />
+        </div>
+        <img class="vo-title-logo diktisaintek" src="${diktisaintekLogoUrl}" alt="Logo DIKTISAINTEK Berdampak" />
+      </div>
       <div class="vo-title-badge">Serious Game · First Person Shooter · WebXR</div>
       <h1 class="vo-title-heading">
         VirtuOffice
