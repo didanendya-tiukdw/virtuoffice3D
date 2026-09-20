@@ -323,6 +323,8 @@ function installStyles() {
       backdrop-filter: blur(5px);
     }
 
+    .vo-developer-modal[hidden] { display: none; }
+
     .vo-developer-dialog {
       width: min(420px, 100%);
       padding: 26px;
