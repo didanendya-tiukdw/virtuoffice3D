@@ -394,7 +394,7 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
       </form>
 
       <div class="vo-audio-note">♫ BGM aktif setelah interaksi pertama. Sound effect mengikuti setiap aksi pemain.</div>
-      <div class="vo-title-footer">12 Level · 6 Dimensi RIASEC · Single Player</div>
+      <div class="vo-title-footer">13 Level · 6 Dimensi RIASEC · Single Player</div>
     </div>
   `;
   document.body.appendChild(root);

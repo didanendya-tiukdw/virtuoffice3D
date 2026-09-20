@@ -991,7 +991,7 @@ function updateQuestUI() {
       : 'Laporan RIASEC prototype tersedia.';
     questCategory.textContent = 'HASIL';
     questCategory.style.color = '#a78bfa';
-    progressEl.textContent = '12 / 12 level selesai';
+    progressEl.textContent = `${levels.length} / ${levels.length} level selesai`;
     return;
   }
   const q = mod.meta;
@@ -1200,10 +1200,13 @@ function createLevelContext() {
     pantryArea,
     audio,
     sfx: name => audio.playSfx(name),
+    scores,
     toast,
     logEvent,
     logError,
-    completeLevel
+    completeLevel,
+    returnToMainMenu,
+    downloadBehaviorLog
   };
 }
 
@@ -1261,15 +1264,6 @@ function completeLevel(bonus = 0, outcome = 'completed') {
   setTimeout(() => {
     xrTransition.visible = false;
     levelTransition.hidden = true;
-
-    if (nextIndex >= levels.length) {
-      currentLevel = levels.length;
-      clearLevel();
-      updateQuestUI();
-      transitioning = false;
-      showResults();
-      return;
-    }
 
     loadLevel(nextIndex);
     transitioning = false;
@@ -1680,7 +1674,7 @@ function resetSessionState() {
   xrTransition.visible = false;
   hideVrResults();
   startBtn.style.display = 'none';
-  playerLabel.textContent = '12 MODULAR LEVELS · FPS / WEBXR';
+  playerLabel.textContent = '13 MODULAR LEVELS · FPS / WEBXR';
   sessionStorage.removeItem('virtuoffice.playerName');
   updateQuestUI();
 }
@@ -1691,6 +1685,17 @@ function returnToTitleScreen() {
     onPlay: (name) => startGame(name, 0),
     onExit: safeExitGame
   });
+}
+
+function returnToMainMenu() {
+  if (renderer.xr.isPresenting) {
+    const session = renderer.xr.getSession();
+    if (session) {
+      session.end().finally(() => returnToTitleScreen());
+      return;
+    }
+  }
+  returnToTitleScreen();
 }
 
 async function safeExitGame() {
@@ -1719,7 +1724,7 @@ document.querySelector('#resetBtn').addEventListener('click', () => {
   audio.playSfx('ui_click');
   returnToTitleScreen();
 });
-document.querySelector('#logBtn').addEventListener('click', () => {
+function downloadBehaviorLog() {
   audio.playSfx('ui_click');
   const cols = [
     'timestamp', 'player_name', 'elapsed_ms', 'level_index', 'level_title', 'category', 'script',
@@ -1736,16 +1741,19 @@ document.querySelector('#logBtn').addEventListener('click', () => {
   a.download = 'virtuoffice_modular_level_behavior_log.csv';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-});
+}
+
+document.querySelector('#logBtn').addEventListener('click', downloadBehaviorLog);
 
 // -----------------------------------------------------------------------------
 // Start sequence
 // Normal use always starts from Level 1.
-// For developer testing only, append ?level=5 to open a single level directly.
-// Completing it still continues to level 6, 7, ... in sequence.
+// For developer testing only, use ?level=<level-number>, for example ?level=5.
+// The compact form ?level5 is also accepted. Completing it continues normally.
 // -----------------------------------------------------------------------------
 const params = new URLSearchParams(location.search);
-const requestedLevel = Number(params.get('level'));
+const compactLevel = location.search.match(/[?&]level(?:=)?(\d+)/i)?.[1];
+const requestedLevel = Number(params.get('level') ?? compactLevel);
 const startIndex = Number.isInteger(requestedLevel) && requestedLevel >= 1 && requestedLevel <= levels.length
   ? requestedLevel - 1
   : 0;
@@ -1757,7 +1765,7 @@ function startGame(name, requestedStartIndex = startIndex) {
   playerName = name;
   sessionStartedAt = Date.now();
 
-  playerLabel.textContent = `${playerName} · 12 MODULAR LEVELS · FPS / WEBXR`;
+  playerLabel.textContent = `${playerName} · 13 MODULAR LEVELS · FPS / WEBXR`;
 
   behaviorLog.push({
     timestamp: new Date().toISOString(),

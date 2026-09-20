@@ -1,4 +1,4 @@
-# VirtuOffice Three.js - Modular 12 Levels
+# VirtuOffice Three.js - Modular 13 Levels
 
 Prototype FPS + WebXR berdasarkan storyboard **VirtuOffice: Hari Pertamamu**.
 
@@ -6,7 +6,7 @@ Prototype FPS + WebXR berdasarkan storyboard **VirtuOffice: Hari Pertamamu**.
 
 Versi ini menggunakan konsep **1 task = 1 level = 1 script independen**.
 
-Tidak ada lagi fungsi `buildLevel01()` sampai `buildLevel12()` yang dikumpulkan di satu `main.js`.
+Tidak ada lagi fungsi `buildLevel01()` sampai `buildLevel13()` yang dikumpulkan di satu `main.js`.
 Setiap level memiliki file JavaScript sendiri:
 
 ```text
@@ -25,7 +25,8 @@ src/
     ├── level09.js           # Task 09 - Enterprising
     ├── level10.js           # Task 10 - Enterprising
     ├── level11.js           # Task 11 - Conventional
-    └── level12.js           # Task 12 - Conventional
+    ├── level12.js           # Task 12 - Conventional
+    └── level13.js           # RIASEC report and session menu
 ```
 
 `main.js` hanya menyediakan fungsi umum seperti:
@@ -38,7 +39,7 @@ src/
 - behavior log
 - scoring
 - perpindahan level
-- hasil RIASEC
+- laporan RIASEC dan menu sesi
 
 Isi task, object placement, NPC, objective, error condition, dan kondisi selesai berada di file level masing-masing.
 
@@ -55,35 +56,29 @@ level03.js
     ↓
 level12.js
     ↓
-RIASEC RESULT
+level13.js - RIASEC report wall
+    ↓
+Download Behavior Log / Kembali ke Menu Utama
 ```
 
-Pemain tidak dapat memilih level dari UI normal. Alur permainan dimulai dari Level 1 dan dilanjutkan secara berurutan sampai Level 12.
+Pemain tidak dapat memilih level dari UI normal. Alur permainan dimulai dari Level 1 dan dilanjutkan secara berurutan sampai Level 13. Level 13 menampilkan grafik RIASEC pada panel besar seukuran dinding di ruang kantor.
 
 ## Menjalankan prototype
 
-### Windows
-
-Extract ZIP lalu jalankan:
-
-```text
-run_windows.bat
-```
-
-### macOS / Linux
+Pasang dependency dan jalankan development server:
 
 ```bash
-chmod +x run_mac_linux.sh
-./run_mac_linux.sh
+npm install
+npm run dev
 ```
 
 Buka:
 
 ```text
-http://localhost:8000
+http://localhost:5173
 ```
 
-Prototype menggunakan Three.js dari CDN ketika dijalankan melalui `serve.py`, sehingga koneksi internet diperlukan untuk memuat library Three.js.
+Prototype menggunakan Vite dan import map Three.js dari CDN, sehingga koneksi internet diperlukan untuk memuat library Three.js.
 
 ## Kontrol Desktop
 
@@ -103,12 +98,12 @@ Gunakan tombol **ENTER VR** pada browser/headset yang mendukung WebXR.
 - Thumbstick kiri untuk bergerak
 - Thumbstick kanan untuk berputar
 
-Untuk headset standalone, gunakan HTTPS atau localhost sesuai persyaratan WebXR browser yang digunakan.
+Untuk headset standalone, gunakan HTTPS atau localhost sesuai persyaratan WebXR browser yang digunakan. Laporan RIASEC tersedia sebagai Level 13 di dalam ruang kantor VR, bukan hanya sebagai panel HTML desktop.
 
 ### Pico 4
 
-1. Jalankan server dari folder proyek, misalnya `python -m http.server 8000`.
-2. Buka `http://<IP-komputer>:8000` di browser Pico 4. `localhost` pada headset berarti headset itu sendiri, bukan komputer pengembang.
+1. Jalankan server dari folder proyek dengan `npm run dev -- --host 0.0.0.0`.
+2. Buka `http://<IP-komputer>:5173` di browser Pico 4. `localhost` pada headset berarti headset itu sendiri, bukan komputer pengembang.
 3. Pastikan browser Pico memiliki izin motion/controller dan tekan **ENTER VR**.
 4. Arahkan ray controller ke objek tugas lalu tekan trigger. Jika controller tidak terdeteksi, gunakan browser Pico terbaru dan pastikan halaman dibuka melalui HTTPS atau koneksi lokal yang diizinkan.
 
@@ -116,13 +111,21 @@ Untuk headset standalone, gunakan HTTPS atau localhost sesuai persyaratan WebXR 
 
 Mode ini hanya untuk developer, bukan alur partisipan penelitian.
 
+Gunakan skema URL berikut:
+
+```text
+?level=<nomor-level>
+```
+
+Contoh `?level=8` langsung membuka Level 8. Bentuk ringkas `?level8` juga didukung.
+
 Contoh:
 
 ```text
-http://localhost:8000/?level=5
+http://localhost:5173/?level=5
 ```
 
-Halaman akan langsung memuat `level05.js`. Setelah selesai, permainan tetap dilanjutkan ke Level 6, 7, dan seterusnya.
+Halaman akan langsung memuat `level05.js`. Setelah selesai, permainan tetap dilanjutkan ke level berikutnya sampai Level 13.
 
 Contoh lain:
 
@@ -131,13 +134,14 @@ Contoh lain:
 ?level=2
 ...
 ?level=12
+?level=13
 ```
 
 Ini memudahkan pengembangan setiap level tanpa harus selalu memainkan seluruh task sebelumnya.
 
 ## Behavior log
 
-Tombol **DOWNLOAD BEHAVIOR LOG** menghasilkan CSV yang menyimpan antara lain:
+Tombol **DOWNLOAD BEHAVIOR LOG** pada HUD desktop maupun panel menu Level 13 menghasilkan CSV yang menyimpan antara lain:
 
 - level index
 - nama level
@@ -175,18 +179,22 @@ input nama + Mainkan
       ↓
 main.js / router
       ↓
-level01.js → level02.js → ... → level12.js → hasil
+level01.js → level02.js → ... → level12.js → level13.js → menu sesi
 ```
 
 ## Visual & Interaction Update v5
 
-Versi ini menambahkan peningkatan lingkungan dan karakter tanpa mengubah urutan 12 level:
+Versi ini menambahkan peningkatan lingkungan dan karakter pada rangkaian 13 level:
 
 - Collider meja memakai collision proxy khusus dan pengujian circle-vs-AABB pada bidang XZ. Collider tidak lagi dipengaruhi label atau monitor yang ditempel ke meja.
 - NPC memakai rig sederhana (kepala, torso, tangan, kaki). Atasan memakai animasi `boss` yang hanya bergerak ringan, sedangkan Raka, Mira, dan Dimas memakai jalur `patrol` pendek agar lingkungan terasa hidup tanpa mengubah objective.
 - Objek tugas tidak lagi dibedakan terutama dari warna. Tersedia geometri khusus untuk file folder, printer, kabel/port, console button, botol air, smartphone, tanaman, bingkai, figur, kardus, kursi kantor, kabinet, tempat sampah, dan lampu berdiri.
 - Tembok dan lingkungan mendapat wall trim, panel dekoratif, jam dinding, rug, ceiling beam, dan accent strip. Seluruh dekorasi tersebut non-interactable.
-- Level tetap independen pada `src/levels/level01.js` sampai `level12.js`.
+- Level tetap independen pada `src/levels/level01.js` sampai `level13.js`.
+- Level 08 menggunakan ruang arsip kantor: bundle dokumen diletakkan di atas meja dan hanya dapat dipindahkan setelah pemain berbicara dengan NPC.
+- Level 10 menyediakan komputer dengan layar kuning menyala dan smartphone dengan layar hijau pada meja yang sama.
+- Level 13 menyediakan panel laporan RIASEC berukuran dinding, meja kantor, kabinet, serta tombol interaktif untuk mengunduh behavior log atau kembali ke menu utama.
+- Level 02 menggunakan bentuk kabel dan konektor yang berbeda untuk power dan HDMI.
 
 ### NPC behavior
 
@@ -194,11 +202,11 @@ Versi ini menambahkan peningkatan lingkungan dan karakter tanpa mengubah urutan 
 
 `setNpcBehavior(npc, { type: 'patrol', points: [[x1,z1], [x2,z2], ...] })` digunakan untuk NPC yang berjalan bolak-balik pada area terbatas.
 
-## v6 interaction and end-flow update
+## Interaction dan alur akhir
 
 Version 6 adds a surface-aware `placeOnDesk()` helper so task objects that logically belong on a workstation are physically aligned with the desk surface. Level 07 also introduces a pantry/office split: the water bottle is collected from a modeled pantry, while the moving NPC remains in an office workstation area.
 
-At the end of Level 12, the career report shows the participant name entered on the title screen. Pressing **Tutup** opens a post-game menu with **Main Lagi** and **Keluar**. Main Lagi clears the previous session and returns to the title screen for a new participant/session.
+Level 13 menjadi ruang laporan akhir. Grafik RIASEC dihitung dari skor enam kategori selama permainan dan ditampilkan pada panel dinding. Pemain dapat memilih **DOWNLOAD BEHAVIOR LOG** untuk mengunduh CSV atau **KELUAR KE MENU UTAMA** untuk mengakhiri sesi dan kembali ke halaman awal.
 
 ## v7 - Menu visual dan audio
 
