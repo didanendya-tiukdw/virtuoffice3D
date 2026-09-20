@@ -144,9 +144,9 @@ function installStyles() {
       object-fit: contain;
     }
 
-    .vo-title-logo.uncimi { height: 60px; }
-    .vo-title-logo.ukdw { height: 70px; }
-    .vo-title-logo.diktisaintek { width: 180px; height: auto; }
+    .vo-title-logo.uncimi { height: 40px; }
+    .vo-title-logo.ukdw { height: 50px; }
+    .vo-title-logo.diktisaintek { width: 140px; height: auto; }
 
     .vo-title-heading {
       margin: 0;
