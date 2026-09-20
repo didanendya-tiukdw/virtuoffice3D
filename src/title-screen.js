@@ -99,7 +99,7 @@ function installStyles() {
       position: relative;
       z-index: 2;
       width: min(760px, 100%);
-      padding: clamp(30px, 6vw, 58px);
+      padding: clamp(24px, 4vw, 42px);
       border: 1px solid rgba(43, 67, 75, .16);
       border-radius: 26px;
       background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(239,246,244,.91));
@@ -110,7 +110,7 @@ function installStyles() {
 
     .vo-title-badge {
       width: fit-content;
-      margin: 0 auto 16px;
+      margin: 0 auto 12px;
       padding: 7px 11px;
       border: 1px solid rgba(43,138,138,.28);
       border-radius: 999px;
@@ -123,18 +123,20 @@ function installStyles() {
     }
 
     .vo-title-logos {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 18px;
-      min-height: 82px;
-      margin: -12px 0 22px;
+      min-height: 58px;
+      margin: -6px 0 14px;
     }
 
     .vo-institution-logos {
       display: flex;
       align-items: center;
       gap: 12px;
+      grid-column: 2;
+      justify-self: center;
     }
 
     .vo-title-logo {
@@ -146,7 +148,12 @@ function installStyles() {
 
     .vo-title-logo.uncimi { height: 40px; }
     .vo-title-logo.ukdw { height: 50px; }
-    .vo-title-logo.diktisaintek { width: 140px; height: auto; }
+    .vo-title-logo.diktisaintek {
+      grid-column: 3;
+      justify-self: end;
+      width: 140px;
+      height: auto;
+    }
 
     .vo-title-heading {
       margin: 0;
@@ -168,7 +175,7 @@ function installStyles() {
 
     .vo-title-copy {
       max-width: 560px;
-      margin: 22px auto 0;
+      margin: 16px auto 0;
       color: #52656d;
       font-size: 14px;
       line-height: 1.65;
@@ -179,7 +186,7 @@ function installStyles() {
       flex-wrap: wrap;
       justify-content: center;
       gap: 7px;
-      margin-top: 18px;
+      margin-top: 14px;
     }
     .vo-office-chips span {
       padding: 6px 9px;
@@ -193,7 +200,7 @@ function installStyles() {
 
     .vo-player-form {
       width: min(460px, 100%);
-      margin: 30px auto 0;
+      margin: 20px auto 0;
       text-align: left;
     }
 
@@ -273,14 +280,14 @@ function installStyles() {
     }
 
     .vo-audio-note {
-      margin-top: 16px;
+      margin-top: 12px;
       color: #6b7d83;
       font-size: 10px;
       letter-spacing: .05em;
     }
 
     .vo-title-footer {
-      margin-top: 22px;
+      margin-top: 16px;
       color: #718189;
       font-size: 10px;
       letter-spacing: .13em;
@@ -290,7 +297,7 @@ function installStyles() {
     @media (max-width: 600px) {
       #${TITLE_ROOT_ID} { padding: 14px; }
       .vo-title-card { padding: 30px 22px; border-radius: 18px; }
-      .vo-title-logos { min-height: 56px; margin: -8px 0 16px; }
+      .vo-title-logos { min-height: 48px; margin: -4px 0 12px; gap: 8px; }
       .vo-title-logo.uncimi { height: 40px; }
       .vo-title-logo.ukdw { height: 50px; }
       .vo-title-logo.diktisaintek { width: 120px; }
