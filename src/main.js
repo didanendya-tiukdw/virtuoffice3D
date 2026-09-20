@@ -1767,7 +1767,7 @@ function startGame(name, requestedStartIndex = startIndex) {
   playerName = name;
   sessionStartedAt = Date.now();
 
-  playerLabel.textContent = `${playerName} · 13 MODULAR LEVELS · FPS / WEBXR`;
+  playerLabel.textContent = `${playerName} · 13 MODULAR LEVELS · FPS · WEBXR`;
 
   behaviorLog.push({
     timestamp: new Date().toISOString(),
