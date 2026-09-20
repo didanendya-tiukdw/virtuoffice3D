@@ -1076,7 +1076,7 @@ function updateXrTransition(text, color = '#ffffff') {
 const xrResultPanel = new THREE.Group();
 xrResultPanel.visible = false;
 xrResultPanel.renderOrder = 90;
-camera.add(xrResultPanel);
+scene.add(xrResultPanel);
 
 const xrResultBackground = new THREE.Mesh(
   new THREE.PlaneGeometry(3.8, 3.05),
@@ -1128,6 +1128,13 @@ function showVrResults() {
   if (xrResultRadar.material.map) xrResultRadar.material.map.dispose();
   xrResultRadar.material.map = texture;
   xrResultRadar.material.needsUpdate = true;
+
+  // WebXR replaces the render camera with an ArrayCamera. Keep the report in
+  // world space and copy that camera pose so it is visible in both eyes.
+  const xrCamera = renderer.xr.getCamera(camera);
+  xrCamera.updateMatrixWorld(true);
+  xrCamera.getWorldPosition(xrResultPanel.position);
+  xrCamera.getWorldQuaternion(xrResultPanel.quaternion);
   xrResultPanel.visible = true;
 }
 
