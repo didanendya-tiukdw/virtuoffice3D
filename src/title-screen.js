@@ -338,6 +338,15 @@ function installStyles() {
 
     .vo-developer-dialog h2 { margin: 0 0 10px; font-size: 21px; }
     .vo-developer-dialog p { margin: 0; color: #52656d; line-height: 1.6; font-size: 13px; }
+    .vo-developer-list {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      color: #20343d;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.9;
+    }
     .vo-developer-close {
       margin-top: 20px;
       min-height: 40px;
@@ -508,6 +517,14 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
       <div class="vo-developer-dialog" role="dialog" aria-modal="true" aria-labelledby="vo-developer-title">
         <h2 id="vo-developer-title">Tim Pengembang VirtuOffice</h2>
         <p>VirtuOffice dikembangkan oleh tim pengembang dan peneliti lintas institusi untuk pembelajaran, simulasi lingkungan kerja, dan eksplorasi RIASEC.</p>
+        <p>Tim pengembang:</p>
+        <ul class="vo-developer-list">
+          <li>AGAM SAKA JATI</li>
+          <li>EKO VERIANTO</li>
+          <li>ROY GUSTAF TUPEN AMA</li>
+          <li>MATAHARI BHAKTI NENDYA</li>
+          <li>KATON WIJANA</li>
+        </ul>
         <button class="vo-developer-close" type="button">Tutup</button>
       </div>
     </div>
