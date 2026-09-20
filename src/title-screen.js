@@ -507,7 +507,7 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
         <div id="vo-name-error" class="vo-name-error" aria-live="polite"></div>
       </form>
 
-      <div class="vo-audio-note">♫ BGM aktif setelah interaksi pertama. Sound effect mengikuti setiap aksi pemain.</div>
+      <div class="vo-audio-note">&nbsp;</div>
       <div class="vo-title-footer">
         <span>13 Level · 6 Dimensi RIASEC · Single Player</span>
         <button class="vo-developer-button" type="button">Tim Pengembang</button>
