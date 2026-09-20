@@ -17,16 +17,17 @@ export function build(ctx) {
   const screen = monitor(terminalDesk);
   attachLabel(screen, 'TERMINAL DIAGNOSTIK', 1.15, '#7ee0dc');
 
-  // Control buttons now sit on a real workbench instead of floating/sitting on the floor.
-  const controlDesk = desk(0, 1.65);
+  // Split the controls across two workbenches on the left and right.
+  const leftControlDesk = desk(-2.25, 1.65, Math.PI / 2);
+  const rightControlDesk = desk(2.25, 1.65, -Math.PI / 2);
   const reset = actionConsole('RESET', 0, 0, 0, MAT.red);
   const source = actionConsole('INPUT', 0, 0, 0, MAT.teal);
   const safe = actionConsole('SAFE MODE', 0, 0, 0, MAT.gold);
   const inputGoal = actionConsole('DIAGNOSTIK BUTTON', 0, 0, 0, MAT.teal);
-  placeOnDesk(reset, controlDesk, -.82, 0, .01);
-  placeOnDesk(source, controlDesk, 0, 0, .01);
-  placeOnDesk(safe, controlDesk, .82, 0, .01);
-  placeOnDesk(inputGoal, terminalDesk, 1.15, 0, .01);
+  placeOnDesk(reset, leftControlDesk, -.62, 0, .01);
+  placeOnDesk(source, leftControlDesk, .62, 0, .01);
+  placeOnDesk(safe, rightControlDesk, -.62, 0, .01);
+  placeOnDesk(inputGoal, rightControlDesk, .62, 0, .01);
 
   state.resetCount = 0;
   state.triedDifferent = false;
