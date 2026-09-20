@@ -1002,7 +1002,7 @@ function updateQuestUI() {
   questText.textContent = q.text;
   questCategory.textContent = q.category.toUpperCase();
   questCategory.style.color = catColors[q.category];
-  progressEl.textContent = `Level ${q.id} / ${levels.length} · script independen`;
+  progressEl.textContent = `Level ${q.id} / ${levels.length}`;
 }
 
 const xrTransition = labelSprite('LEVEL SELESAI', '#f4fffd', 'rgba(12,55,64,.96)', .55);
