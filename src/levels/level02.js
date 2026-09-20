@@ -12,13 +12,13 @@ export function build(ctx) {
     MAT, state, toast, logEvent, completeLevel
   } = ctx;
 
-  const d = desk(0, -1.2);
+  const d = desk(0, -4.1);
   const screen = monitor(d);
 
   // CPU has a distinct tower silhouette and visible front-panel status.
-  const cpu = box(.64, 1.0, .72, MAT.black, 1.78, .5, -1.2);
+  const cpu = box(.64, 1.0, .72, MAT.black, 1.55, .5, -4.1);
   attachLabel(cpu, 'CPU · ON', 1.08, '#7de28a');
-  const vent = box(.42, .38, .015, MAT.metal, 1.78, .46, -.832, false);
+  const vent = box(.42, .38, .015, MAT.metal, 1.55, .46, -3.732, false);
   vent.rotation.z = Math.PI / 4;
 
   const power = cablePort('POWER', -2.3, 1.1, -5.72, MAT.gold, 'power');
