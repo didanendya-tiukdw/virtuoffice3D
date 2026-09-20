@@ -646,7 +646,7 @@ function cardboardBox(x, y, z, size = 1) {
   return g;
 }
 
-function cablePort(label, x, y, z, accent = MAT.teal) {
+function cablePort(label, x, y, z, accent = MAT.teal, type = 'generic') {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   levelRoot.add(g);
@@ -655,10 +655,24 @@ function cablePort(label, x, y, z, accent = MAT.teal) {
   const socket = new THREE.Mesh(new THREE.BoxGeometry(.34, .18, .04), MAT.black);
   socket.position.z = .045;
   g.add(socket);
-  const cable = new THREE.Mesh(new THREE.TorusGeometry(.18, .025, 8, 20, Math.PI * 1.3), accent);
-  cable.rotation.x = Math.PI / 2;
-  cable.position.set(.05, -.15, .055);
+  const cableCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(.05, -.15, .08),
+    new THREE.Vector3(.05, -.28, .24),
+    new THREE.Vector3(type === 'hdmi' ? .16 : -.04, -.23, .5)
+  ]);
+  const cable = new THREE.Mesh(
+    new THREE.TubeGeometry(cableCurve, 12, type === 'power' ? .045 : .027, 8, false),
+    type === 'power' ? MAT.black : accent
+  );
   g.add(cable);
+  const connector = new THREE.Mesh(
+    type === 'hdmi'
+      ? new THREE.BoxGeometry(.18, .055, .25)
+      : new THREE.BoxGeometry(.12, .08, .2),
+    type === 'power' ? MAT.black : accent
+  );
+  connector.position.set(type === 'hdmi' ? .16 : -.04, -.23, .5);
+  g.add(connector);
   attachLabel(g, label, .58);
   return g;
 }
@@ -1082,21 +1096,21 @@ const xrResultBackground = new THREE.Mesh(
   new THREE.PlaneGeometry(3.8, 3.05),
   new THREE.MeshBasicMaterial({ color: 0x0c2a33, transparent: true, opacity: .98, depthTest: false })
 );
-xrResultBackground.position.set(0, 0, -2.55);
+xrResultBackground.position.set(0, 0, 0);
 xrResultBackground.renderOrder = 90;
 xrResultBackground.frustumCulled = false;
 xrResultPanel.add(xrResultBackground);
 
 const xrResultTitle = labelSprite('LAPORAN HASIL KARIER', '#9de8dd', 'rgba(12,42,51,0)', .42);
 xrResultTitle.scale.set(3.2, .38, 1);
-xrResultTitle.position.set(0, 1.12, -2.5);
+xrResultTitle.position.set(0, 1.12, 0);
 xrResultTitle.renderOrder = 91;
 xrResultTitle.frustumCulled = false;
 xrResultPanel.add(xrResultTitle);
 
 const xrResultSummary = labelSprite('HASIL RIASEC', '#ffffff', 'rgba(12,42,51,0)', .3);
 xrResultSummary.scale.set(3.25, .28, 1);
-xrResultSummary.position.set(0, .91, -2.5);
+xrResultSummary.position.set(0, .91, 0);
 xrResultSummary.renderOrder = 91;
 xrResultSummary.frustumCulled = false;
 xrResultPanel.add(xrResultSummary);
@@ -1105,14 +1119,14 @@ const xrResultRadar = new THREE.Mesh(
   new THREE.PlaneGeometry(3.2, 2.44),
   new THREE.MeshBasicMaterial({ transparent: true, depthTest: false })
 );
-xrResultRadar.position.set(0, -.18, -2.5);
+xrResultRadar.position.set(0, -.18, 0);
 xrResultRadar.renderOrder = 91;
 xrResultRadar.frustumCulled = false;
 xrResultPanel.add(xrResultRadar);
 
 const xrResultHint = labelSprite('Tekan trigger untuk kembali', '#c8fff6', 'rgba(12,42,51,0)', .28);
 xrResultHint.scale.set(2.7, .28, 1);
-xrResultHint.position.set(0, -1.19, -2.5);
+xrResultHint.position.set(0, -1.19, 0);
 xrResultHint.renderOrder = 91;
 xrResultHint.frustumCulled = false;
 xrResultPanel.add(xrResultHint);
@@ -1121,10 +1135,11 @@ function updateVrResultsPose() {
   if (!xrResultPanel.visible || !renderer.xr.isPresenting) return;
   const xrCamera = renderer.xr.getCamera(camera);
   xrCamera.updateMatrixWorld(true);
-  xrResultPanel.position.setFromMatrixPosition(xrCamera.matrixWorld);
-  xrResultPanel.quaternion.setFromRotationMatrix(
-    new THREE.Matrix4().extractRotation(xrCamera.matrixWorld)
-  );
+  const cameraPosition = new THREE.Vector3().setFromMatrixPosition(xrCamera.matrixWorld);
+  const cameraDirection = new THREE.Vector3();
+  xrCamera.getWorldDirection(cameraDirection);
+  xrResultPanel.position.copy(cameraPosition).add(cameraDirection.multiplyScalar(2.5));
+  xrResultPanel.lookAt(cameraPosition);
   xrResultPanel.updateMatrixWorld(true);
 }
 

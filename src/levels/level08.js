@@ -53,7 +53,9 @@ export function build(ctx) {
     points: [[-4.55, -2.45], [-4.55, -.35], [-4.05, .35], [-3.75, -.35]]
   });
   makeInteractable(helper, 'mira', 'Tanya kebutuhan tim', () => {
-    toast('Mira: “Tolong bantu pindahkan beberapa kardus ke zona penyimpanan.”');
+    state.greeted = true;
+    toast('Mira: “Tolong pindahkan bundle dokumen ke meja penyimpanan.”');
+    logEvent('task_substep', { step: 'archive_task_explained', target_id: 'mira' });
   });
 
   const zoneMat = new THREE.MeshStandardMaterial({ color: 0x4c8b4a, roughness: 1, transparent: true, opacity: .35 });
@@ -63,16 +65,21 @@ export function build(ctx) {
   levelRoot.add(zoneLabel);
 
   state.moved = 0;
+  state.greeted = false;
   for (let i = 0; i < 4; i++) {
     const documentBundle = bundle(-2.85 + (i % 2) * .95, -1.55 + Math.floor(i / 2) * .45, i + 1);
     makeInteractable(documentBundle, `document_bundle_${i + 1}`, 'Pindahkan bundle dokumen', () => {
+      if (!state.greeted) {
+        toast('Bicaralah dengan Mira terlebih dahulu.');
+        return;
+      }
       if (documentBundle.userData.moved) return;
       documentBundle.userData.moved = true;
       documentBundle.position.set(2.05 + (state.moved % 2) * .95, .96, -1.55 + Math.floor(state.moved / 2) * .45);
       state.moved++;
       logEvent('task_substep', { step: 'document_bundle_moved', target_id: `document_bundle_${i + 1}`, count: state.moved });
       toast(`Bundle dokumen dipindah (${state.moved}/3)`);
-      if (state.moved >= 3) completeLevel(10, 'three_boxes_moved');
+      if (state.moved >= 3) completeLevel(10, 'three_document_bundles_moved');
     });
   }
 }

@@ -21,8 +21,8 @@ export function build(ctx) {
   const vent = box(.42, .38, .015, MAT.metal, 1.78, .46, -.832, false);
   vent.rotation.z = Math.PI / 4;
 
-  const power = cablePort('POWER', -2.3, 1.1, -5.72, MAT.gold);
-  const hdmi = cablePort('HDMI', 2.3, 1.1, -5.72, MAT.teal);
+  const power = cablePort('POWER', -2.3, 1.1, -5.72, MAT.gold, 'power');
+  const hdmi = cablePort('HDMI', 2.3, 1.1, -5.72, MAT.teal, 'hdmi');
   state.attempts = 0;
 
   makeInteractable(screen, 'dark_monitor', 'Periksa monitor', () => {

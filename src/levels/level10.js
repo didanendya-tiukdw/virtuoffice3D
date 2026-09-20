@@ -32,6 +32,12 @@ export function build(ctx) {
   attachLabel(computer, 'Komputer', .72);
   const phone = smartphone(0, 0, 0, 0);
   placeOnDesk(phone, workDesk, -.45, 0, .035);
+  phone.children[1].material = new THREE.MeshStandardMaterial({
+    color: 0x54d66a,
+    emissive: 0x18a83d,
+    emissiveIntensity: 1.25,
+    roughness: .18
+  });
   attachLabel(phone, 'Smartphone', .72);
   state.needObserved = false;
 
