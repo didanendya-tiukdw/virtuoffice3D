@@ -416,6 +416,9 @@ function npc(name, x, z, color = 0x5b7aa2, rot = 0, options = {}) {
   badge.position.set(0, 2.43, 0);
   g.add(badge);
 
+  // Keep the NPC body solid while allowing the name label to remain non-blocking.
+  colliderBox(.72, 1.82, .72, 0, .91, 0, 0, g, .04);
+
   g.userData.rig = { torso, headPivot, arms, legs, baseY: g.position.y };
   g.userData.npcName = name;
   return g;
