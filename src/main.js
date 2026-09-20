@@ -116,6 +116,7 @@ renderer.xr.addEventListener('sessionend', () => {
   document.body.classList.remove('vr-mode');
   player.position.y = 1.55;
   if (xrToast) xrToast.visible = false;
+  hideVrResults();
   hideVrHelp();
 });
 
@@ -1070,6 +1071,54 @@ function updateXrTransition(text, color = '#ffffff') {
   xrTransition.material = replacement.material;
 }
 
+const xrResultPanel = new THREE.Group();
+xrResultPanel.visible = false;
+xrResultPanel.renderOrder = 90;
+camera.add(xrResultPanel);
+
+const xrResultBackground = new THREE.Mesh(
+  new THREE.PlaneGeometry(3.8, 3.05),
+  new THREE.MeshBasicMaterial({ color: 0x0c2a33, transparent: true, opacity: .98, depthTest: false })
+);
+xrResultBackground.position.set(0, 0, -2.55);
+xrResultBackground.renderOrder = 90;
+xrResultPanel.add(xrResultBackground);
+
+const xrResultTitle = labelSprite('LAPORAN HASIL KARIER', '#9de8dd', 'rgba(12,42,51,0)', .42);
+xrResultTitle.scale.set(3.2, .38, 1);
+xrResultTitle.position.set(0, 1.12, -2.5);
+xrResultTitle.renderOrder = 91;
+xrResultPanel.add(xrResultTitle);
+
+const xrResultRadar = new THREE.Mesh(
+  new THREE.PlaneGeometry(3.2, 2.44),
+  new THREE.MeshBasicMaterial({ transparent: true, depthTest: false })
+);
+xrResultRadar.position.set(0, -.18, -2.5);
+xrResultRadar.renderOrder = 91;
+xrResultPanel.add(xrResultRadar);
+
+const xrResultHint = labelSprite('Tekan trigger untuk kembali', '#c8fff6', 'rgba(12,42,51,0)', .28);
+xrResultHint.scale.set(2.7, .28, 1);
+xrResultHint.position.set(0, -1.19, -2.5);
+xrResultHint.renderOrder = 91;
+xrResultPanel.add(xrResultHint);
+
+function showVrResults() {
+  drawRadar();
+  const canvas = document.querySelector('#radar');
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  if (xrResultRadar.material.map) xrResultRadar.material.map.dispose();
+  xrResultRadar.material.map = texture;
+  xrResultRadar.material.needsUpdate = true;
+  xrResultPanel.visible = true;
+}
+
+function hideVrResults() {
+  xrResultPanel.visible = false;
+}
+
 function createLevelContext() {
   return {
     THREE,
@@ -1336,6 +1385,12 @@ function updateDesktop(dt) {
 // Pico controllers can expose trigger as select and grip as squeeze depending on runtime.
 // We handle both so interaction is not tied to keyboard E.
 function vrInteract(controller) {
+  if (xrResultPanel.visible) {
+    hideVrResults();
+    const session = renderer.xr.getSession();
+    if (session) session.end().finally(() => presentResults());
+    return;
+  }
   if (xrHelpVisible) {
     hideVrHelp();
     return;
@@ -1455,26 +1510,22 @@ function updateVR(dt) {
 // Results + CSV behavior log
 // -----------------------------------------------------------------------------
 function showResults() {
-  // DOM result panels are not visible inside a standard immersive WebXR session.
-  // End the session first, then present the report and post-game controls.
   if (renderer.xr.isPresenting) {
-    const session = renderer.xr.getSession();
-    if (session) {
-      session.end().finally(() => presentResults());
-      return;
-    }
+    presentResults(true);
+    return;
   }
   presentResults();
 }
 
-function presentResults() {
+function presentResults(inVr = false) {
   audio.startTitleBgm();
   audio.playSfx('result');
-  resultPanel.hidden = false;
+  resultPanel.hidden = inVr;
   postGameMenu.hidden = true;
   startBtn.style.display = 'none';
-  controls.unlock();
+  if (!inVr) controls.unlock();
   drawRadar();
+  if (inVr) showVrResults();
   const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
   const [dom, score] = sorted[0];
   const rec = {
@@ -1582,6 +1633,7 @@ function resetSessionState() {
   postGameMenu.hidden = true;
   levelTransition.hidden = true;
   xrTransition.visible = false;
+  hideVrResults();
   startBtn.style.display = 'none';
   playerLabel.textContent = '12 MODULAR LEVELS · FPS / WEBXR';
   sessionStorage.removeItem('virtuoffice.playerName');
