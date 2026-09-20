@@ -509,7 +509,7 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
 
       <div class="vo-audio-note">&nbsp;</div>
       <div class="vo-title-footer">
-        <span>13 Level · 6 Dimensi RIASEC · Single Player</span>
+        <span>13 Level · 6 Dimensi RIASEC · Single Player  · </span>
         <button class="vo-developer-button" type="button">Tim Pengembang</button>
       </div>
     </div>
