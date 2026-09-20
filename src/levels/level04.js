@@ -14,7 +14,7 @@ export function build(ctx) {
 
   const table = desk(0, -1.25);
   monitor(table);
-  const names = ['dok_x7', 'a29', 'r_04', 'f9', 'REPORT'];
+  const names = ['File', 'Doc', 'Lap', 'Arsip', 'REPORT'];
   const slots = [
     [-.86, -.27], [0, -.27], [.86, -.27], [-.43, .3], [.43, .3]
   ];
