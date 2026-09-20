@@ -1119,9 +1119,13 @@ xrResultPanel.add(xrResultHint);
 
 function updateVrResultsPose() {
   if (!xrResultPanel.visible || !renderer.xr.isPresenting) return;
-  camera.updateMatrixWorld(true);
-  camera.getWorldPosition(xrResultPanel.position);
-  camera.getWorldQuaternion(xrResultPanel.quaternion);
+  const xrCamera = renderer.xr.getCamera(camera);
+  xrCamera.updateMatrixWorld(true);
+  xrResultPanel.position.setFromMatrixPosition(xrCamera.matrixWorld);
+  xrResultPanel.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().extractRotation(xrCamera.matrixWorld)
+  );
+  xrResultPanel.updateMatrixWorld(true);
 }
 
 function showVrResults() {
@@ -1143,7 +1147,6 @@ function showVrResults() {
 
   // WebXR replaces the render camera with an ArrayCamera. Keep the report in
   // world space and copy that camera pose so it is visible in both eyes.
-  updateVrResultsPose();
   xrResultPanel.visible = true;
   updateVrResultsPose();
 }

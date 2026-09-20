@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 export const meta = {
   id: 10,
   category: 'Enterprising',
@@ -20,10 +22,16 @@ export function build(ctx) {
   });
 
   const workDesk = desk(-2.2, .3);
-  const computer = monitor(workDesk, .35, -.08);
+  const computer = monitor(workDesk, .4, -.12);
+  computer.material = new THREE.MeshStandardMaterial({
+    color: 0xffd84d,
+    emissive: 0xffb300,
+    emissiveIntensity: 1.8,
+    roughness: .22
+  });
   attachLabel(computer, 'Komputer', .72);
   const phone = smartphone(0, 0, 0, 0);
-  placeOnDesk(phone, workDesk, -.25, 0, .035);
+  placeOnDesk(phone, workDesk, -.45, 0, .035);
   attachLabel(phone, 'Smartphone', .72);
   state.needObserved = false;
 

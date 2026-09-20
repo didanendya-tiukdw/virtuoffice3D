@@ -46,11 +46,11 @@ export function build(ctx) {
     return group;
   };
 
-  const helper = npc('Mira', -3.4, -2.2, 0x9b4a8f, .5);
+  const helper = npc('Mira', -4.55, -2.45, 0x9b4a8f, .5);
   setNpcBehavior(helper, {
     type: 'patrol',
     speed: .36,
-    points: [[-3.4, -2.2], [-2.2, -2.2], [-2.2, -1.1], [-3.4, -1.1]]
+    points: [[-4.55, -2.45], [-4.55, -.35], [-4.05, .35], [-3.75, -.35]]
   });
   makeInteractable(helper, 'mira', 'Tanya kebutuhan tim', () => {
     toast('Mira: “Tolong bantu pindahkan beberapa kardus ke zona penyimpanan.”');
