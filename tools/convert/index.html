@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>FBX → GLB converter</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #1d232c; color: #dfe7ef; font: 13px/1.4 system-ui, sans-serif; }
+    #log { position: fixed; top: 0; left: 0; width: 460px; bottom: 0; overflow: auto; padding: 10px; white-space: pre-wrap; background: rgba(0,0,0,.55); z-index: 2; }
+    canvas { display: block; }
+    .err { color: #ff9b8a; } .ok { color: #9de8b0; }
+  </style>
+</head>
+<body>
+  <div id="log"></div>
+  <script type="module" src="./convert.js"></script>
+</body>
+</html>

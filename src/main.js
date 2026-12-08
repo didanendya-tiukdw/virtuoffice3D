@@ -4,6 +4,7 @@ import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { levels } from './levels/index.js';
 import { mountTitleScreen } from './title-screen.js';
 import { audio } from './audio.js';
+import { preloadAssets, spawnModel, fitModel, uniqueMaterials, NPC_MODELS } from './assets.js';
 import picoControllerImageUrl from '../img/pico4controller.png';
 
 // =============================================================================
@@ -13,6 +14,11 @@ import picoControllerImageUrl from '../img/pico4controller.png';
 // Each task is implemented in src/levels/level01.js ... level12.js.
 // This file only provides shared FPS/WebXR infrastructure and sequential routing.
 // =============================================================================
+
+// 3D models (Unity QA Office + Office workers packs, converted to GLB) start
+// loading immediately so they are usually ready before the player has typed
+// their name. Every helper falls back to procedural geometry if one is missing.
+const assetsReady = preloadAssets();
 
 // -----------------------------------------------------------------------------
 // Core Three.js scene
@@ -272,6 +278,15 @@ function desk(x, z, rot = 0) {
   g.rotation.y = rot;
   levelRoot.add(g);
 
+  // QA Office work table, stretched to the game's oversized desk footprint so
+  // the desk-top height (.86) used by placeOnDesk() stays the same.
+  const model = fitModel('table_work', { x: 2.7, y: .86, z: 1.25 }, { uniform: false });
+  if (model) {
+    g.add(model);
+    g.userData.collisionProxy = colliderBox(2.78, 1.08, 1.33, 0, .54, 0, 0, g, .02);
+    return g;
+  }
+
   // Desktop with a slightly thicker front lip so it reads as furniture, not a box.
   const top = new THREE.Mesh(new THREE.BoxGeometry(2.7, .14, 1.25), MAT.wood);
   top.position.y = .79;
@@ -334,10 +349,35 @@ function placeOnDesk(object, deskGroup, localX = 0, localZ = 0, lift = .015, rot
   return object;
 }
 
-function monitor(parent, x = 0, z = 0) {
+function monitor(parent, x = 0, z = 0, { peripherals = true } = {}) {
   const g = new THREE.Group();
   g.position.set(x, .84, z);
   parent.add(g);
+
+  // QA Office monitor + keyboard + mouse. Levels swap the returned screen's
+  // material, so the display is a separate plane laid over the model's panel
+  // (measured by tools/convert: x ±.266, y .179–.530, front at z .035).
+  const model = fitModel('monitor_pc', { x: .9 });
+  if (model) {
+    const k = model.scale.x;
+    model.position.y = .02;
+    g.add(model);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(.5 * k, .32 * k), MAT.screen);
+    screen.position.set(0, .02 + .3545 * k, .036 * k + .004);
+    g.add(screen);
+    const keyboard = peripherals && fitModel('keyboard_pc', { x: .35 * k });
+    if (keyboard) {
+      keyboard.position.set(0, .02, .36);
+      g.add(keyboard);
+    }
+    const mouse = peripherals && fitModel('mouse_pc', { z: .11 * k });
+    if (mouse) {
+      mouse.position.set(.48, .02, .38);
+      g.add(mouse);
+    }
+    return screen;
+  }
+
   const screen = new THREE.Mesh(new THREE.BoxGeometry(1.05, .68, .08), MAT.screen);
   screen.position.y = .38;
   screen.castShadow = true;
@@ -351,11 +391,151 @@ function monitor(parent, x = 0, z = 0) {
   return screen;
 }
 
+// Which "Office workers" character plays which named NPC. Unknown names get a
+// stable pick from the list, or pass options.model to choose explicitly.
+const NPC_LOOKS = {
+  'Pak Saka': 'man_5',
+  Raka: 'man_8',
+  Mira: 'woman_10',
+  Senior: 'man_12',
+  Junior: 'woman_13',
+  Dimas: 'man_9'
+};
+
+function npcModelFor(name, options) {
+  if (options.model) return options.model;
+  if (NPC_LOOKS[name]) return NPC_LOOKS[name];
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return NPC_MODELS[h % NPC_MODELS.length];
+}
+
+// The Office workers characters are rigged but ship without animations, so
+// the idle/walk motion is posed on the bones in code. Each rotation is given
+// in character space (x = sideways, y = up, z = forward) and converted to the
+// bone's own space, so it works regardless of how the rig's axes are oriented.
+function buildBoneRig(body) {
+  body.updateMatrixWorld(true);
+  const bodyQ = body.getWorldQuaternion(new THREE.Quaternion());
+  const bodyInv = bodyQ.clone().invert();
+  const bones = {};
+  body.traverse(o => { if (o.isBone) bones[o.name] = o; });
+
+  // The men use Mixamo-style bone names, the women Unity-humanoid names.
+  const BONE_ALIASES = {
+    Hips: ['Hips'], Spine: ['Spine'], Spine1: ['Spine1', 'Chest'], Neck: ['Neck'], Head: ['Head'],
+    LeftArm: ['LeftArm', 'Left_UpperArm'], RightArm: ['RightArm', 'Right_UpperArm'],
+    LeftForeArm: ['LeftForeArm', 'Left_LowerArm'], RightForeArm: ['RightForeArm', 'Right_LowerArm'],
+    LeftHand: ['LeftHand', 'Left_Hand'], RightHand: ['RightHand', 'Right_Hand'],
+    LeftUpLeg: ['LeftUpLeg', 'Left_UpperLeg'], RightUpLeg: ['RightUpLeg', 'Right_UpperLeg'],
+    LeftLeg: ['LeftLeg', 'Left_LowerLeg'], RightLeg: ['RightLeg', 'Right_LowerLeg']
+  };
+  for (const [canonical, names] of Object.entries(BONE_ALIASES)) {
+    const found = names.map(n => bones[n]).find(Boolean);
+    if (found) bones[canonical] = found;
+  }
+
+  const joints = {};
+  for (const name of ['Hips', 'Spine', 'Spine1', 'Neck', 'Head', 'LeftArm', 'RightArm', 'LeftForeArm',
+    'RightForeArm', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg']) {
+    const bone = bones[name];
+    if (!bone) continue;
+    const rel = bodyInv.clone().multiply(bone.getWorldQuaternion(new THREE.Quaternion()));
+    joints[name] = { bone, rest: bone.quaternion.clone(), rel, relInv: rel.clone().invert() };
+  }
+  if (!joints.LeftArm || !joints.RightArm || !joints.LeftUpLeg || !joints.RightUpLeg) return null;
+
+  // The rig is in an A-pose: work out how far each arm must swing about the
+  // forward axis to hang down along the body (slightly away from the hips).
+  const local = new THREE.Vector3();
+  const armDrop = {};
+  for (const side of ['Left', 'Right']) {
+    const arm = bones[`${side}Arm`];
+    const hand = bones[`${side}Hand`] ?? bones[`${side}ForeArm`];
+    const a = body.worldToLocal(arm.getWorldPosition(new THREE.Vector3()));
+    const b = body.worldToLocal(hand.getWorldPosition(local));
+    const v = b.sub(a);
+    const current = Math.atan2(v.y, v.x);
+    const target = -Math.PI / 2 + Math.sign(v.x) * .13;
+    armDrop[side] = THREE.MathUtils.euclideanModulo(target - current + Math.PI, Math.PI * 2) - Math.PI;
+  }
+
+  const qa = new THREE.Quaternion();
+  const qb = new THREE.Quaternion();
+  const X = new THREE.Vector3(1, 0, 0);
+  const Y = new THREE.Vector3(0, 1, 0);
+  const Z = new THREE.Vector3(0, 0, 1);
+  // Character-space rotation R about the joint: local delta = rel⁻¹ · R · rel.
+  const pose = (name, rx = 0, ry = 0, rz = 0) => {
+    const j = joints[name];
+    if (!j) return;
+    qa.setFromAxisAngle(X, rx);
+    qb.setFromAxisAngle(Y, ry);
+    qa.multiply(qb);
+    qb.setFromAxisAngle(Z, rz);
+    qa.multiply(qb);
+    j.bone.quaternion.copy(j.rest).multiply(qb.copy(j.relInv).multiply(qa).multiply(j.rel));
+  };
+
+  const hipsBaseY = joints.Hips?.bone.position.y ?? 0;
+  return {
+    kind: 'bones',
+    /**
+     * @param walk  0..1 blend between idle and walking
+     * @param cycle walk-cycle phase in radians
+     * @param t     time in seconds (idle motion)
+     * @param amp   idle intensity (boss NPCs are calmer)
+     * @param seed  per-NPC phase offset
+     */
+    update(walk, cycle, t, amp, seed) {
+      const s = Math.sin(cycle);
+      const idle = 1 - walk;
+      const breathe = Math.sin(t * 1.3 + seed) * .025 * idle;
+      const sway = Math.sin(t * .75 + seed) * amp * idle;
+      pose('LeftUpLeg', -s * .42 * walk);
+      pose('RightUpLeg', s * .42 * walk);
+      pose('LeftLeg', Math.max(0, s) * .65 * walk);
+      pose('RightLeg', Math.max(0, -s) * .65 * walk);
+      pose('LeftArm', s * .32 * walk + Math.sin(t * .7 + seed) * amp * 1.2 * idle, 0, armDrop.Left);
+      pose('RightArm', -s * .32 * walk - Math.sin(t * .62 + seed) * amp * .9 * idle, 0, armDrop.Right);
+      pose('LeftForeArm', -.22 - Math.max(0, s) * .25 * walk);
+      pose('RightForeArm', -.22 - Math.max(0, -s) * .25 * walk);
+      pose('Spine', breathe, Math.sin(cycle) * .06 * walk, sway * .6);
+      pose('Spine1', -breathe * .6);
+      pose('Head', 0, Math.sin(t * .48 + seed) * (amp > .04 ? .22 : .12) * idle);
+      if (joints.Hips) joints.Hips.bone.position.y = hipsBaseY;
+      body.position.y = Math.abs(Math.cos(cycle)) * .025 * walk;
+    }
+  };
+}
+
 function npc(name, x, z, color = 0x5b7aa2, rot = 0, options = {}) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   g.rotation.y = rot;
   levelRoot.add(g);
+
+  const body = spawnModel(npcModelFor(name, options));
+  const rig = body && buildBoneRig(body);
+  if (body && rig) {
+    body.traverse(o => {
+      // Picking uses the collider proxy below: ray-testing a 14k-triangle
+      // skinned mesh every frame would be far too slow for VR.
+      if (o.isMesh) o.raycast = () => {};
+    });
+    g.add(body);
+    rig.update(0, 0, 0, .05, 0);
+
+    if (options.label !== false) {
+      const badge = labelSprite(name, '#ffffff', 'rgba(24,34,52,.86)', .5);
+      badge.position.set(0, 2.08, 0);
+      g.add(badge);
+    }
+    colliderBox(.72, 1.82, .72, 0, .91, 0, 0, g, .04);
+    g.userData.rig = rig;
+    g.userData.npcName = name;
+    return g;
+  }
 
   const shirt = new THREE.MeshStandardMaterial({ color, roughness: .78 });
   const pants = new THREE.MeshStandardMaterial({ color: 0x303b4a, roughness: .9 });
@@ -436,6 +616,40 @@ function setNpcBehavior(character, behavior = {}) {
   let targetIndex = 0;
   let phase = Math.random() * Math.PI * 2;
 
+  if (rig.kind === 'bones') {
+    const seed = phase;
+    const amp = type === 'boss' ? .035 : .06;
+    // One full stride cycle every ~.8 m keeps the feet roughly in step with the speed.
+    const cycleRate = Math.PI * 2 * speed / .8;
+    let cycle = 0;
+    let walkBlend = 0;
+    registerAnimation((dt, elapsed) => {
+      let moving = false;
+      if (type === 'patrol' && points.length >= 2) {
+        const target = points[targetIndex];
+        const dx = target.x - character.position.x;
+        const dz = target.z - character.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < .12) {
+          targetIndex = (targetIndex + 1) % points.length;
+        } else {
+          const step = Math.min(dist, speed * dt);
+          character.position.x += dx / dist * step;
+          character.position.z += dz / dist * step;
+          // Turn smoothly toward the next waypoint instead of snapping.
+          const want = Math.atan2(dx, dz);
+          const diff = THREE.MathUtils.euclideanModulo(want - character.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
+          character.rotation.y += diff * Math.min(1, dt * 6);
+          moving = true;
+        }
+      }
+      walkBlend += ((moving ? 1 : 0) - walkBlend) * Math.min(1, dt * 5);
+      if (moving) cycle += dt * cycleRate;
+      rig.update(walkBlend, cycle, elapsed, amp, seed);
+    });
+    return character;
+  }
+
   registerAnimation((dt, elapsed) => {
     phase += dt;
 
@@ -477,6 +691,23 @@ function printer(x, z, color = false) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   levelRoot.add(g);
+
+  // QA Office desktop printer. Levels place it with lift -.20 (the old
+  // procedural body started .2 above its origin), so the model sits that high.
+  const model = fitModel('printer', { x: .95 });
+  if (model) {
+    model.position.y = .2;
+    g.add(model);
+    if (color) {
+      // CMY dots keep the colour printer recognisable next to the B/W one.
+      [MAT.purple, MAT.teal, MAT.gold].forEach((mat, i) => {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(.035, 10, 8), mat);
+        dot.position.set(-.3 + i * .1, .2 + .62, .4);
+        g.add(dot);
+      });
+    }
+    return g;
+  }
 
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.18, .58, .82), new THREE.MeshStandardMaterial({ color: 0x313a46, roughness: .58 }));
   body.position.y = .5;
@@ -522,6 +753,21 @@ function fileFolder(name, x, y, z, accent = MAT.blue) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   levelRoot.add(g);
+
+  // QA Office folder shape in the plain accent colour: its own texture is too
+  // dark to tell REPORT (teal) apart from the other (blue) folders.
+  const model = fitModel('folder', { x: .6, z: .86 }, { uniform: false });
+  if (model) {
+    uniqueMaterials(model).traverse(o => {
+      if (!o.isMesh) return;
+      o.material.map = null;
+      o.material.color.copy(accent.color);
+      o.material.roughness = .7;
+    });
+    model.position.y = -.02;
+    g.add(model);
+    return g;
+  }
   const cover = new THREE.Mesh(new THREE.BoxGeometry(.72, .045, .92), accent);
   cover.castShadow = true;
   g.add(cover);
@@ -538,6 +784,12 @@ function waterBottle(x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   levelRoot.add(g);
+
+  const model = fitModel('bottle', { y: .52 });
+  if (model) {
+    g.add(model);
+    return g;
+  }
   const waterMat = new THREE.MeshStandardMaterial({ color: 0x8bd8f7, transparent: true, opacity: .62, roughness: .18 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(.12, .145, .44, 20), waterMat);
   body.position.y = .22;
@@ -560,6 +812,23 @@ function smartphone(x, y, z, rotY = 0) {
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   levelRoot.add(g);
+
+  // children[0] = phone model, children[1] = screen (level 10 recolours it).
+  const model = fitModel('smartphone', { z: .5 });
+  if (model) {
+    const k = model.scale.x;
+    // Origin was the old phone's centre (placed with lift .035): drop to the desk.
+    model.position.y = -.03;
+    g.add(model);
+    const glass = new THREE.Mesh(
+      new THREE.PlaneGeometry(.072 * k, .148 * k),
+      new THREE.MeshStandardMaterial({ color: 0x16263b, emissive: 0x14314b, emissiveIntensity: .55, roughness: .18 })
+    );
+    glass.rotation.x = -Math.PI / 2;
+    glass.position.y = -.03 + .0065 * k + .002;
+    g.add(glass);
+    return g;
+  }
   const frame = new THREE.Mesh(new THREE.BoxGeometry(.36, .055, .68), MAT.black);
   frame.castShadow = true;
   g.add(frame);
@@ -577,6 +846,13 @@ function pottedPlant(x, y, z, scale = 1) {
   g.position.set(x, y, z);
   g.scale.setScalar(scale);
   levelRoot.add(g);
+
+  // Potted palm (~.95 m at scale 1); the group's scale shrinks it for desks.
+  const model = fitModel('plant_03', { y: .95 });
+  if (model) {
+    g.add(model);
+    return g;
+  }
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(.18, .24, .3, 18), new THREE.MeshStandardMaterial({ color: 0xb36b48, roughness: .9 }));
   pot.position.y = .15;
   pot.castShadow = true;
@@ -600,6 +876,14 @@ function pictureFrame(x, y, z, rotY = 0) {
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   levelRoot.add(g);
+
+  // Desk photo frame; pivot stays at its centre (level 06 lifts it by .23).
+  const model = fitModel('frame', { y: .42 });
+  if (model) {
+    model.position.y = -.21;
+    g.add(model);
+    return g;
+  }
   const frame = new THREE.Mesh(new THREE.BoxGeometry(.48, .42, .055), MAT.wood);
   frame.castShadow = true;
   g.add(frame);
@@ -616,6 +900,12 @@ function figurine(x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   levelRoot.add(g);
+
+  const model = fitModel('vase', { y: .5 });
+  if (model) {
+    g.add(model);
+    return g;
+  }
   const base = new THREE.Mesh(new THREE.CylinderGeometry(.14, .17, .08, 16), MAT.metal);
   base.position.y = .04;
   g.add(base);
@@ -633,6 +923,13 @@ function cardboardBox(x, y, z, size = 1) {
   g.position.set(x, y, z);
   g.scale.setScalar(size);
   levelRoot.add(g);
+
+  const model = fitModel('box_big', { y: .58 });
+  if (model) {
+    model.position.y = -.29;
+    g.add(model);
+    return g;
+  }
   const body = new THREE.Mesh(new THREE.BoxGeometry(.72, .58, .72), MAT.box);
   body.castShadow = true;
   body.receiveShadow = true;
@@ -697,6 +994,12 @@ function officeChair(x, y, z, rotY = 0) {
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   levelRoot.add(g);
+
+  const model = fitModel('chair_office', { y: 1.25 });
+  if (model) {
+    g.add(model);
+    return g;
+  }
   const fabric = new THREE.MeshStandardMaterial({ color: 0x394b61, roughness: .82 });
   const seat = new THREE.Mesh(new THREE.BoxGeometry(.62, .12, .62), fabric);
   seat.position.y = .58;
@@ -727,6 +1030,12 @@ function storageCabinet(x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   levelRoot.add(g);
+
+  const model = fitModel('file_cabinet', { y: 1.25 });
+  if (model) {
+    g.add(model);
+    return g;
+  }
   const body = new THREE.Mesh(new THREE.BoxGeometry(.72, 1.05, .5), new THREE.MeshStandardMaterial({ color: 0x697584, roughness: .72 }));
   body.position.y = .525;
   body.castShadow = true;
@@ -746,6 +1055,12 @@ function wasteBin(x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   levelRoot.add(g);
+
+  const model = fitModel('trash_can', { y: .52 });
+  if (model) {
+    g.add(model);
+    return g;
+  }
   const bin = new THREE.Mesh(new THREE.CylinderGeometry(.24, .19, .52, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x46515e, roughness: .74, side: THREE.DoubleSide }));
   bin.position.y = .26;
   bin.castShadow = true;
@@ -761,6 +1076,12 @@ function floorLamp(x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   levelRoot.add(g);
+
+  const model = fitModel('floor_lamp', { y: 1.6 });
+  if (model) {
+    g.add(model);
+    return g;
+  }
   const base = new THREE.Mesh(new THREE.CylinderGeometry(.24, .28, .08, 18), MAT.metal);
   base.position.y = .04;
   g.add(base);
@@ -811,9 +1132,18 @@ function pantryArea(x = -3.35, z = -4.55) {
   }
 
   // Mini refrigerator gives the pantry a distinct silhouette.
-  box(.88, 1.35, .74, new THREE.MeshStandardMaterial({ color: 0xbfc7ce, roughness: .56, metalness: .15 }), 2.08, .675, .02, true, g);
-  colliderBox(.92, 1.38, .78, 2.08, .69, .02, 0, g, .04);
-  box(.03, .42, .035, MAT.metal, 2.42, .88, .405, false, g);
+  const machine = fitModel('drinks_machine', { y: 1.55 });
+  if (machine) {
+    // QA Office drinks machine in place of the mini fridge.
+    const size = new THREE.Box3().setFromObject(machine).getSize(new THREE.Vector3());
+    machine.position.set(2.3, 0, .02);
+    g.add(machine);
+    colliderBox(size.x + .04, size.y, size.z + .04, 2.3, size.y / 2, .02, 0, g, .04);
+  } else {
+    box(.88, 1.35, .74, new THREE.MeshStandardMaterial({ color: 0xbfc7ce, roughness: .56, metalness: .15 }), 2.08, .675, .02, true, g);
+    colliderBox(.92, 1.38, .78, 2.08, .69, .02, 0, g, .04);
+    box(.03, .42, .035, MAT.metal, 2.42, .88, .405, false, g);
+  }
 
   // Kettle + cups are decorative only.
   const kettle = new THREE.Mesh(new THREE.CylinderGeometry(.13, .18, .28, 16), MAT.metal);
@@ -824,6 +1154,13 @@ function pantryArea(x = -3.35, z = -4.55) {
   spout.position.set(.68, 1.08, .02);
   g.add(spout);
   for (const dx of [.95, 1.2]) {
+    const cupModel = fitModel('cup', { y: .16 });
+    if (cupModel) {
+      cupModel.position.set(dx, .87, .05);
+      cupModel.rotation.y = dx * 2;
+      g.add(cupModel);
+      continue;
+    }
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(.08, .075, .18, 14), MAT.paper);
     cup.position.set(dx, .96, .05);
     g.add(cup);
@@ -840,6 +1177,16 @@ function pantryArea(x = -3.35, z = -4.55) {
   };
 }
 
+// Adds a fitted model to the level; `faceAngle` turns it (models face +z).
+function wallModel(name, size, x, y, z, faceAngle = 0, opts) {
+  const m = fitModel(name, size, opts);
+  if (!m) return null;
+  m.position.set(x, y, z);
+  m.rotation.y = faceAngle;
+  levelRoot.add(m);
+  return m;
+}
+
 function decorateRoom(meta) {
   const accent = new THREE.MeshStandardMaterial({ color: catHex[meta.category], roughness: .72 });
   const darkWood = new THREE.MeshStandardMaterial({ color: 0x5b493d, roughness: .88 });
@@ -850,59 +1197,172 @@ function decorateRoom(meta) {
   box(.06, .08, 11.45, darkWood, -5.82, .18, 0, false);
   box(.06, .08, 11.45, darkWood, 5.82, .18, 0, false);
 
-  // Three-dimensional wall panels instead of flat empty walls.
-  for (const x of [-4.25, 4.25]) {
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.05, .055), MAT.wallDark);
-    panel.position.set(x, 2.15, -5.78);
-    levelRoot.add(panel);
-    const inner = new THREE.Mesh(new THREE.BoxGeometry(1.25, .75, .025), accent);
-    inner.position.set(x, 2.15, -5.74);
-    levelRoot.add(inner);
-    for (let i = 0; i < 3; i++) {
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(.78 - i * .12, .045, .025), MAT.paper);
-      stripe.position.set(x, 2.38 - i * .2, -5.715);
-      levelRoot.add(stripe);
+  // Back-wall decoration: a notice board and a framed picture (QA Office),
+  // each with a thin category-coloured backing.
+  const board = wallModel('board', { x: 1.45 }, -4.25, 1.62, -5.84);
+  const picture = wallModel('picture', { y: 1.0 }, 4.25, 1.65, -5.84);
+  if (board && picture) {
+    box(1.6, 1.22, .02, accent, -4.25, 2.17, -5.865, false);
+    box(.98, 1.16, .02, accent, 4.25, 2.15, -5.865, false);
+  } else {
+    for (const x of [-4.25, 4.25]) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.05, .055), MAT.wallDark);
+      panel.position.set(x, 2.15, -5.78);
+      levelRoot.add(panel);
+      const inner = new THREE.Mesh(new THREE.BoxGeometry(1.25, .75, .025), accent);
+      inner.position.set(x, 2.15, -5.74);
+      levelRoot.add(inner);
+      for (let i = 0; i < 3; i++) {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(.78 - i * .12, .045, .025), MAT.paper);
+        stripe.position.set(x, 2.38 - i * .2, -5.715);
+        levelRoot.add(stripe);
+      }
     }
   }
 
   // Wall clock, intentionally not interactable.
-  const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .05, 32), MAT.paper);
-  clockFace.rotation.x = Math.PI / 2;
-  clockFace.position.set(5.72, 2.75, -3.4);
-  levelRoot.add(clockFace);
-  const hand1 = new THREE.Mesh(new THREE.BoxGeometry(.025, .18, .018), MAT.black);
-  hand1.position.set(5.72, 2.82, -3.368);
-  hand1.rotation.z = -.5;
-  levelRoot.add(hand1);
-  const hand2 = new THREE.Mesh(new THREE.BoxGeometry(.025, .13, .018), MAT.black);
-  hand2.position.set(5.77, 2.73, -3.366);
-  hand2.rotation.z = 1.0;
-  levelRoot.add(hand2);
+  if (!wallModel('clock', { y: .62 }, 5.86, 2.44, -3.4, -Math.PI / 2)) {
+    const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .05, 32), MAT.paper);
+    clockFace.rotation.x = Math.PI / 2;
+    clockFace.position.set(5.72, 2.75, -3.4);
+    levelRoot.add(clockFace);
+    const hand1 = new THREE.Mesh(new THREE.BoxGeometry(.025, .18, .018), MAT.black);
+    hand1.position.set(5.72, 2.82, -3.368);
+    hand1.rotation.z = -.5;
+    levelRoot.add(hand1);
+    const hand2 = new THREE.Mesh(new THREE.BoxGeometry(.025, .13, .018), MAT.black);
+    hand2.position.set(5.77, 2.73, -3.366);
+    hand2.rotation.z = 1.0;
+    levelRoot.add(hand2);
+  }
 
   // Soft rug to break up the floor visually without adding collision.
-  const rugMat = new THREE.MeshStandardMaterial({ color: 0x697787, roughness: 1 });
-  box(4.6, .018, 2.5, rugMat, 0, .012, 1.65, false);
+  const rug = fitModel('carpet', { x: 4.6, z: 2.5 }, { uniform: false });
+  if (rug) {
+    rug.scale.y = 1;
+    rug.position.set(0, .004, 1.65);
+    levelRoot.add(rug);
+  } else {
+    const rugMat = new THREE.MeshStandardMaterial({ color: 0x697787, roughness: 1 });
+    box(4.6, .018, 2.5, rugMat, 0, .012, 1.65, false);
+  }
 
-  // Ceiling beams and accent strips improve depth perception in desktop and VR.
-  for (const z of [-3.6, 3.6]) {
-    box(10.8, .08, .12, MAT.metal, 0, 3.4, z, false);
+  // Safety fixtures make the room read as a real office (decorative only).
+  wallModel('extinguisher', { y: .62 }, -5.76, .32, 4.6, Math.PI / 2);
+  wallModel('sign_extinguisher', { y: .42 }, -5.85, 1.12, 4.6, Math.PI / 2);
+  wallModel('sign_exit', { x: .55 }, 0, 3.12, 5.84, Math.PI);
+  const detector = fitModel('smoke_detector', { x: .16 });
+  if (detector) {
+    const h = new THREE.Box3().setFromObject(detector).getSize(new THREE.Vector3()).y;
+    detector.position.set(0, 3.7 - h, 1.5);
+    levelRoot.add(detector);
+  }
+
+  // Ceiling beams only when there is no modelled ceiling above them.
+  if (!levelRoot.userData.hasCeiling) {
+    for (const z of [-3.6, 3.6]) {
+      box(10.8, .08, .12, MAT.metal, 0, 3.4, z, false);
+    }
   }
   box(.09, 2.7, .045, accent, -5.76, 1.72, 3.6, false);
   box(.09, 2.7, .045, accent, 5.76, 1.72, -3.6, false);
 }
 
+// Tiles a 6 m module across the 12 m room (2 × 2 or 2 per wall side).
+function roomModules() {
+  const floorTiles = [];
+  for (const x of [-3, 3]) {
+    for (const z of [-3, 3]) {
+      const tile = spawnModel('floor_6m');
+      if (!tile) return false;
+      tile.position.set(x, .001, z);
+      floorTiles.push(tile);
+    }
+  }
+  const walls = [];
+  const wallSides = [
+    // [x, z, rotationY] for each 6 m wall segment, facing into the room.
+    [-3, -5.88, 0], [3, -5.88, 0],
+    [-3, 5.88, Math.PI], [3, 5.88, Math.PI],
+    [-5.88, -3, Math.PI / 2], [-5.88, 3, Math.PI / 2],
+    [5.88, -3, -Math.PI / 2], [5.88, 3, -Math.PI / 2]
+  ];
+  for (const [x, z, rot] of wallSides) {
+    const wall = fitModel('wall_6m', { x: 6, y: 3.7 }, { uniform: false });
+    if (!wall) return false;
+    wall.position.set(x, 0, z);
+    wall.rotation.y = rot;
+    walls.push(wall);
+  }
+  for (const o of [...floorTiles, ...walls]) {
+    o.traverse(m => {
+      if (!m.isMesh) return;
+      m.castShadow = false;
+      m.material.side = THREE.DoubleSide;
+    });
+    levelRoot.add(o);
+  }
+
+  // Ceiling + recessed light panels. The ceiling must not cast shadows or it
+  // would black out the directional light used for the room.
+  for (const x of [-3, 3]) {
+    for (const z of [-3, 3]) {
+      const tile = spawnModel('ceiling_6m');
+      if (!tile) break;
+      tile.position.set(x, 3.7, z);
+      tile.traverse(m => {
+        if (!m.isMesh) return;
+        m.castShadow = false;
+        m.receiveShadow = false;
+        m.material.side = THREE.DoubleSide;
+        // Only the hemisphere's dark ground colour reaches a downward face:
+        // a faint self-glow keeps the ceiling from reading as a black void.
+        m.material.emissive.set(0xffffff);
+        m.material.emissiveMap = m.material.map;
+        m.material.emissiveIntensity = .45;
+      });
+      levelRoot.add(tile);
+      levelRoot.userData.hasCeiling = true;
+    }
+  }
+  for (const x of [-3.6, 0, 3.6]) {
+    for (const z of [-3.6, 0, 3.6]) {
+      const panel = fitModel('ceiling_light', { x: .9 });
+      if (!panel) break;
+      const h = new THREE.Box3().setFromObject(panel).getSize(new THREE.Vector3()).y;
+      panel.position.set(x, 3.7 - h, z);
+      panel.traverse(m => { if (m.isMesh) m.castShadow = false; });
+      levelRoot.add(panel);
+    }
+  }
+  return true;
+}
+
 function roomShell(meta) {
   const accent = new THREE.MeshStandardMaterial({ color: catHex[meta.category], roughness: .72 });
-  box(12, .2, 12, MAT.floor, 0, -.1, 0, false);
-  addCollider(box(12, 3.7, .24, MAT.wall, 0, 1.85, -6));
-  addCollider(box(12, 3.7, .24, MAT.wall, 0, 1.85, 6));
-  addCollider(box(.24, 3.7, 12, MAT.wall, -6, 1.85, 0));
-  addCollider(box(.24, 3.7, 12, MAT.wall, 6, 1.85, 0));
+  const modelled = roomModules();
+
+  // The box walls always act as colliders; with the modelled room they are
+  // hidden and the QA Office wall/floor modules are what the player sees.
+  const floor = box(12, .2, 12, MAT.floor, 0, -.1, 0, false);
+  const walls = [
+    box(12, 3.7, .24, MAT.wall, 0, 1.85, -6),
+    box(12, 3.7, .24, MAT.wall, 0, 1.85, 6),
+    box(.24, 3.7, 12, MAT.wall, -6, 1.85, 0),
+    box(.24, 3.7, 12, MAT.wall, 6, 1.85, 0)
+  ];
+  walls.forEach(w => addCollider(w));
+  if (modelled) {
+    floor.visible = false;
+    walls.forEach(w => { w.visible = false; });
+  }
   box(8, .035, .5, accent, 0, .025, -5.55, false);
 
-  for (const x of [-3, 0, 3]) {
-    const lightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2.5 });
-    box(2.2, .05, .25, lightMat, x, 3.47, 0, false);
+  if (!modelled) {
+    for (const x of [-3, 0, 3]) {
+      const lightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2.5 });
+      box(2.2, .05, .25, lightMat, x, 3.47, 0, false);
+    }
   }
 
   decorateRoom(meta);
@@ -923,7 +1383,8 @@ function clearLevel() {
   levelAnimations = [];
   scene.remove(levelRoot);
   levelRoot.traverse(obj => {
-    if (obj.geometry) obj.geometry.dispose();
+    // Model geometry is shared with the asset cache and reused by later levels.
+    if (obj.geometry && !obj.userData.sharedAsset) obj.geometry.dispose();
     if (obj.isSprite && obj.material) {
       if (obj.material.map) obj.material.map.dispose();
       obj.material.dispose();
@@ -931,6 +1392,79 @@ function clearLevel() {
   });
   levelRoot = new THREE.Group();
   scene.add(levelRoot);
+}
+
+// -----------------------------------------------------------------------------
+// 3D title scene: a furnished office with the NPC cast, shown behind the
+// (translucent) title page while the player types their name.
+const titleScene = { active: false, time: 0 };
+const titleLookAt = new THREE.Vector3(0, 1.05, -.7);
+
+function buildTitleScene() {
+  clearLevel();
+  if (!roomModules()) {
+    clearLevel();
+    return false;
+  }
+  decorateRoom({ category: 'Investigative' });
+
+  // Two facing workstations on the left.
+  const backDesk = desk(-2.3, -2.2);
+  monitor(backDesk);
+  officeChair(-2.3, 0, -1.35, Math.PI);
+  const frontDesk = desk(-2.3, 1.6, Math.PI);
+  monitor(frontDesk);
+  officeChair(-2.3, 0, .75, 0);
+  placeOnDesk(pottedPlant(0, 0, 0, .55), frontDesk, .95, .1);
+
+  // Printer station on the right.
+  const sideDesk = desk(2.6, .2, -Math.PI / 2);
+  placeOnDesk(printer(0, 0, true), sideDesk, -.55, 0, -.2, true);
+  placeOnDesk(smartphone(0, 0, 0, .4), sideDesk, .7, .15, .035);
+
+  pantryArea(2.4, -4.55);
+  storageCabinet(-4.95, 0, -4.75);
+  storageCabinet(-4.5, 0, -4.75);
+  pottedPlant(-5.2, 0, -3.2, 1.25);
+  pottedPlant(5.25, 0, 4.7, 1.15);
+  floorLamp(-5.15, 0, 4.4);
+  wasteBin(-.9, 0, -1.6);
+
+  // The cast: chatting, idling and walking around the office. The front of
+  // the room stays clear because the camera sweeps there.
+  setNpcBehavior(npc('Pak Saka', -.3, -.6, 0, .2, { label: false }), { type: 'boss' });
+  setNpcBehavior(npc('Senior', .35, -2.9, 0, Math.PI / 2, { label: false }), { type: 'idle' });
+  setNpcBehavior(npc('Junior', 1.45, -2.9, 0, -Math.PI / 2, { label: false }), { type: 'idle' });
+  setNpcBehavior(npc('Raka', 3.6, -3.5, 0, -2.6, { label: false }), { type: 'idle' });
+  setNpcBehavior(npc('Mira', 1.0, 2.9, 0, Math.PI, { label: false }), {
+    type: 'patrol', speed: .42, points: [[1.0, 2.9], [1.0, -1.7], [4.5, -1.7], [4.5, 2.9]]
+  });
+  setNpcBehavior(npc('Dimas', -4.6, -.3, 0, 0, { label: false }), {
+    type: 'patrol', speed: .36, points: [[-4.6, -.3], [-4.6, 3.3]]
+  });
+
+  titleScene.active = true;
+  titleScene.time = 0;
+  return true;
+}
+
+// Slow side-to-side sweep across the front half of the room.
+function updateTitleScene(dt) {
+  titleScene.time += dt;
+  const t = titleScene.time;
+  const angle = Math.sin(t * .11) * .7;
+  player.position.set(Math.sin(angle) * 4.7, 2.35 + Math.sin(t * .21) * .12, Math.cos(angle) * 4.7);
+  camera.position.set(0, 0, 0);
+  camera.lookAt(titleLookAt);
+}
+
+/** Mounts the title page and, once the models are loaded, the 3D office behind it. */
+function openTitleScreen(onPlay) {
+  const title = mountTitleScreen({ onPlay, onExit: safeExitGame });
+  assetsReady.then(() => {
+    if (gameStarted || !document.body.classList.contains('virtuoffice-title-active')) return;
+    if (buildTitleScene()) title.show3DBackdrop();
+  });
 }
 
 function resetPlayerForLevel() {
@@ -1683,10 +2217,7 @@ function resetSessionState() {
 
 function returnToTitleScreen() {
   resetSessionState();
-  mountTitleScreen({
-    onPlay: (name) => startGame(name, 0),
-    onExit: safeExitGame
-  });
+  openTitleScreen(name => startGame(name, 0));
 }
 
 function returnToMainMenu() {
@@ -1763,6 +2294,7 @@ const startIndex = Number.isInteger(requestedLevel) && requestedLevel >= 1 && re
 function startGame(name, requestedStartIndex = startIndex) {
   if (gameStarted) return;
   gameStarted = true;
+  titleScene.active = false;
   audio.stopBgm();
   playerName = name;
   sessionStartedAt = Date.now();
@@ -1794,15 +2326,16 @@ function startGame(name, requestedStartIndex = startIndex) {
     });
   }
 
-  loadLevel(requestedStartIndex);
+  // Levels are built synchronously, so wait for the 3D models first. Normally
+  // they finished loading while the title screen was shown.
+  toast('Memuat aset 3D…', 60000);
+  // loadLevel() shows the level toast, which replaces this message.
+  assetsReady.then(() => loadLevel(requestedStartIndex));
 }
 
 // The title screen is a standalone module. No level is loaded before the
 // participant enters their name and presses MAINkan.
-mountTitleScreen({
-  onPlay: (name) => startGame(name, startIndex),
-  onExit: safeExitGame
-});
+openTitleScreen(name => startGame(name, startIndex));
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -1814,6 +2347,9 @@ renderer.setAnimationLoop(() => {
     updateVRControllers();
     updateVR(dt);
     updateVrResultsPose();
+    for (const animate of levelAnimations) animate(dt, elapsed);
+  } else if (titleScene.active) {
+    updateTitleScene(dt);
     for (const animate of levelAnimations) animate(dt, elapsed);
   }
   renderer.render(scene, camera);

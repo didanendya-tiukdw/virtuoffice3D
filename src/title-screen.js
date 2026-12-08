@@ -39,10 +39,6 @@ function installStyles() {
       padding: 24px;
       overflow: auto;
       color: #20343d;
-      background:
-        radial-gradient(circle at 77% 17%, rgba(43, 138, 138, .18), transparent 28%),
-        radial-gradient(circle at 18% 84%, rgba(62, 99, 168, .14), transparent 34%),
-        linear-gradient(135deg, #e8f1ef 0%, #eef2f4 48%, #f5efe5 100%);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
@@ -59,12 +55,38 @@ function installStyles() {
       mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
     }
 
+    /* Opaque backdrop while the 3D office loads; it fades to a light tint
+       once main.js has built the 3D title scene behind the page. */
+    .vo-title-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 77% 17%, rgba(43, 138, 138, .18), transparent 28%),
+        radial-gradient(circle at 18% 84%, rgba(62, 99, 168, .14), transparent 34%),
+        linear-gradient(135deg, #e8f1ef 0%, #eef2f4 48%, #f5efe5 100%);
+      transition: opacity 1.4s ease;
+    }
+
     .vo-office-backdrop {
       position: absolute;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
       opacity: .58;
+      transition: opacity 1s ease;
+    }
+
+    #${TITLE_ROOT_ID}.vo-3d .vo-title-bg {
+      opacity: .12;
+    }
+    #${TITLE_ROOT_ID}.vo-3d::before,
+    #${TITLE_ROOT_ID}.vo-3d .vo-office-backdrop {
+      opacity: 0;
+    }
+    #${TITLE_ROOT_ID}.vo-3d .vo-title-card {
+      background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(239,246,244,.84));
+      box-shadow: 0 30px 110px rgba(10,24,30,.42), inset 0 1px 0 rgba(255,255,255,.78);
     }
 
     .vo-office-backdrop svg {
@@ -453,7 +475,7 @@ function officeBackdropMarkup() {
 /**
  * Mounts the VirtuOffice opening screen.
  * @param {{ onPlay?: (playerName: string) => void, onExit?: () => void }} options
- * @returns {{ destroy: () => void }}
+ * @returns {{ destroy: () => void, show3DBackdrop: () => void }}
  */
 export function mountTitleScreen({ onPlay, onExit } = {}) {
   installStyles();
@@ -467,6 +489,7 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
   root.id = TITLE_ROOT_ID;
   root.setAttribute('aria-label', 'Halaman judul VirtuOffice');
   root.innerHTML = `
+    <div class="vo-title-bg" aria-hidden="true"></div>
     ${officeBackdropMarkup()}
     <div class="vo-title-card">
       <div class="vo-title-logos" aria-label="Logo institusi pendukung">
@@ -618,6 +641,12 @@ export function mountTitleScreen({ onPlay, onExit } = {}) {
     document.body.classList.remove('virtuoffice-title-active');
   }
 
+  // Called by main.js once the 3D office behind the page is ready: the
+  // illustrated backdrop fades out so the live scene shows through.
+  function show3DBackdrop() {
+    root.classList.add('vo-3d');
+  }
+
   requestAnimationFrame(() => input.focus());
-  return { destroy };
+  return { destroy, show3DBackdrop };
 }

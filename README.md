@@ -1,4 +1,4 @@
-# VirtuOffice Three.js - Modular 13 Levels
+# VirtuOffice3D Three.js - Modular 13 Levels
 
 Prototype FPS + WebXR berdasarkan storyboard **VirtuOffice: Hari Pertamamu**.
 
@@ -215,3 +215,35 @@ Versi v7 menambahkan `src/audio.js` untuk BGM dan contextual sound effects berba
 Halaman awal pada `src/title-screen.js` sekarang memiliki tombol **Mainkan** dan **Keluar**, serta ilustrasi office-life dekoratif berbasis SVG. BGM mulai setelah interaksi pengguna pertama karena browser modern mencegah autoplay audio sebelum user gesture.
 
 Selama bermain tersedia tombol `AUDIO ON/OFF` pada HUD. Semua interaksi desktop dan WebXR melewati audio mapping yang sama sehingga SFX tetap konsisten antara kedua mode.
+
+## v8 - Aset 3D QA Office & Office Workers
+
+Objek kantor dan NPC sekarang memakai model 3D dari paket Unity **QA Office** (furnitur, properti meja, modul lantai/dinding/plafon) dan **Office workers - city characters pack** (NPC). Model dikonversi ke GLB dan disimpan di `public/models/office/` (30 model) dan `public/models/npc/` (6 karakter), sekitar 10 MB total.
+
+- `src/assets.js` memuat semua model sekali saat halaman judul tampil (`preloadAssets()`); level dibangun setelah model siap. Jika sebuah model gagal dimuat, fungsi bantu otomatis kembali ke geometri prosedural lama.
+- Nama dan parameter fungsi bantu di `main.js` (`desk`, `monitor`, `npc`, `printer`, dst.) tidak berubah, jadi file level tidak perlu disesuaikan. `monitor()` tetap mengembalikan mesh layar dan `smartphone().children[1]` tetap layar ponsel, karena level mengganti material keduanya.
+- `monitor(parent, x, z, { peripherals: false })` menghilangkan keyboard/mouse (dipakai level 04 karena map ada di depan monitor).
+- Pemeran NPC diatur di `NPC_LOOKS` pada `main.js` (Pak Saka = `man_5`, Raka = `man_8`, Mira = `woman_10`, Senior = `man_12`, Junior = `woman_13`, Dimas = `man_9`). `npc(name, ..., { model: 'man_3' })` memilih karakter lain.
+- Karakter tidak membawa animasi, jadi gerak idle/boss/patrol dihitung langsung pada tulang rig (`buildBoneRig`). Raycast memakai collider kotak NPC, bukan mesh karakter, agar tetap ringan di VR.
+
+### Mengonversi ulang aset
+
+Folder `asset3D/` berisi FBX sumber dan tetap dikecualikan dari Git. GLB runtime pada `public/models/` harus disertakan saat deploy agar model 3D tampil; pastikan lisensi paket Unity memperbolehkan redistribusi file GLB tersebut. Jika folder itu tidak tersedia, game tetap berjalan menggunakan bentuk prosedural.
+
+### Deploy ke Vercel
+
+Hubungkan repository GitHub ke Vercel. Vercel mendeteksi Vite secara otomatis; gunakan `npm run build` sebagai build command dan `dist` sebagai output directory. Sertakan file proyek (`index.html`, `src/`, `package.json`, dan `package-lock.json`) beserta aset runtime:
+
+- `bgm/Corporate.mp3`
+- `img/` (logo dan ilustrasi yang diimpor oleh aplikasi)
+- `public/models/office/*.glb` dan `public/models/npc/*.glb` untuk tampilan model 3D lengkap
+
+Folder `asset3D/` tidak diperlukan untuk build/deploy dan tetap di-ignore. Jika model GLB tidak disertakan, aplikasi menggunakan geometri prosedural sebagai fallback. Hindari mengunggah file yang lisensinya tidak mengizinkan distribusi publik.
+
+Konverter berjalan di browser (three.js `FBXLoader` → `GLTFExporter`), membaca warna/transparansi/emission dari material Unity, memperkecil tekstur, dan menulis GLB ke `public/models/`:
+
+```powershell
+npx vite --config tools/convert/vite.config.js
+```
+
+Buka `http://localhost:5199/?set=props&mode=export` untuk objek kantor, atau `?set=characters&mode=preview` untuk melihat ke-28 karakter lalu `?set=characters&mode=export&only=man_5,woman_10` untuk mengekspor. Lokasi proyek Unity bisa diganti lewat variabel lingkungan `UNITY_ASSETS`. Daftar model di `tools/convert/convert.js` harus sama dengan `OFFICE_MODELS` / `NPC_MODELS` di `src/assets.js`.

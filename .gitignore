@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vercel/
+.claude/
+
+# Raw FBX source assets from the Unity packs; runtime GLB models in
+# public/models/ are deployed with the app.
+asset3D/

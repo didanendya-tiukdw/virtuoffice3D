@@ -13,7 +13,8 @@ export function build(ctx) {
   } = ctx;
 
   const table = desk(0, -1.25);
-  monitor(table);
+  // Folders occupy the front of the desk, so no keyboard/mouse here.
+  monitor(table, 0, 0, { peripherals: false });
   const names = ['File', 'Doc', 'Lap', 'Arsip', 'REPORT'];
   const slots = [
     [-.86, -.27], [0, -.27], [.86, -.27], [-.43, .3], [.43, .3]
